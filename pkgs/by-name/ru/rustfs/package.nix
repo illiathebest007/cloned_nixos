@@ -9,6 +9,7 @@
   rustPlatform,
   protobuf,
   cacert,
+  nixosTests,
 }:
 
 let
@@ -89,6 +90,10 @@ rustPlatform.buildRustPackage rec {
     "--skip=admin::handlers::health::tests::test_build_health_response_parts_get_includes_payload"
     "--skip=admin::handlers::health::tests::test_build_health_response_parts_readiness_marks_kms_not_ready"
   ];
+
+  passthru.tests = {
+    inherit (nixosTests) rustfs;
+  };
 
   meta = {
     description = "S3-compatible high-performance object storage system supporting migration and coexistence with other S3-compatible platforms such as MinIO and Ceph";
