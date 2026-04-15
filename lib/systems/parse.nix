@@ -291,6 +291,10 @@ rec {
         bits = 32;
         significantByte = littleEndian;
         family = "sh";
+      hppa = {
+        bits = 32;
+        significantByte = bigEndian;
+        family = "pa";
       };
 
       powerpc = {
