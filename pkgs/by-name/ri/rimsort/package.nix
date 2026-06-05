@@ -17,13 +17,13 @@
 }:
 let
   pname = "rimsort";
-  version = "1.0.76";
+  version = "1.9.0";
 
   src = fetchFromGitHub {
     owner = "RimSort";
     repo = "RimSort";
     tag = "v${version}";
-    hash = "sha256-EO1j4GPRQSB+QEF4tB87x4nCUKpdWU9aGlDFghwxar0=";
+    hash = "sha256-iJqbU6pipf/h72t9w7rxHynC/tdylPFK67ITyAeqJhE=";
     fetchSubmodules = true;
   };
 
@@ -51,6 +51,8 @@ let
 in
 
 stdenv.mkDerivation (finalAttrs: {
+  __structuredAttrs = true;
+
   inherit pname;
   inherit version;
   inherit src;
@@ -132,8 +134,16 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   disabledTestPaths = [
-    # requires network (clones GitHub: Community-Rules-Database, Steam-Workshop-Database)
+    # Requires network access (clones GitHub: Community-Rules-Database, Steam-Workshop-Database)
     "tests/models/metadata/test_metadata_factory.py"
+    # Requires network access.
+    "tests/utils/test_privatebin.py"
+  ];
+
+  disabledTests = [
+    # Work with hard-coded executable paths.
+    "test_execute_calls_runner_when_binary_exists"
+    "test_execute_shows_error_when_binary_missing"
   ];
 
   pytestFlags = [ "--doctest-modules" ];
@@ -191,7 +201,10 @@ stdenv.mkDerivation (finalAttrs: {
         }
       )
     ];
-    maintainers = with lib.maintainers; [ weirdrock ];
+    maintainers = with lib.maintainers; [
+      adda
+      weirdrock
+    ];
     mainProgram = "rimsort";
     # steamworksSrc is x86_64-linux only
     platforms = [ "x86_64-linux" ];
