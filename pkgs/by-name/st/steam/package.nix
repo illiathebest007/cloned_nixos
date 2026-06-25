@@ -11,6 +11,9 @@
   extraArgs ? "", # arguments to always pass to steam
   extraEnv ? { }, # Environment variables to pass to Steam
   privateTmp ? true, # if the steam bubblewrap should isolate /tmp
+  withMillennium ? false,
+  millennium,
+  ...
 }:
 let
   buildRuntimeEnv =
@@ -122,6 +125,7 @@ let
           ${lib.toShellVars extraEnv}
           set +a
 
+
           ${extraProfile}
         '';
 
@@ -147,12 +151,23 @@ buildRuntimeEnv {
   inherit (steam-unwrapped) version meta;
 
   extraPkgs = pkgs: [ steam-unwrapped ] ++ extraPkgs pkgs;
-  inherit
-    extraLibraries
+  extraLibraries = pkgs: (extraLibraries pkgs) ++ lib.optional withMillennium millennium;
+  extraEnv =
+    extraEnv
+    // lib.optionalAttrs withMillennium {
+      MILLENNIUM_RUNTIME_PATH = "${millennium}/lib/libmillennium_x86.so";
+    };
+
+  extraProfile =
     extraProfile
+    + lib.optionalString withMillennium ''
+      ln -sf ${millennium}/lib/libmillennium_bootstrap_x86.so "$HOME/.local/share/Steam/ubuntu12_32/libXtst.so.6"
+      ln -sf ${millennium}/lib/libmillennium_bootstrap_hhx64.so "$HOME/.local/share/Steam/ubuntu12_64/libXtst.so.6"
+    '';
+
+  inherit
     extraPreBwrapCmds
     extraBwrapArgs
-    extraEnv
     privateTmp
     ;
 
