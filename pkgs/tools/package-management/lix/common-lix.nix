@@ -282,7 +282,7 @@ stdenv.mkDerivation (finalAttrs: {
   # libunwind library path directly in the wrappers, but it does inject
   # -lunwind without injecting the library path...
   ++ lib.optionals stdenv.hostPlatform.isStatic [ llvmPackages.libunwind ]
-  ++ lib.optionals (stdenv.hostPlatform.isx86_64) [ libcpuid ]
+  ++ lib.optionals (lib.meta.availableOn stdenv.hostPlatform libcpuid) [ libcpuid ]
   ++ lib.optionals withLibseccomp [ libseccomp ]
   ++ lib.optionals withAWS [ aws-sdk-cpp ]
   ++ lib.optionals (hasDtraceSupport && withDtrace) [ libsystemtap ];
