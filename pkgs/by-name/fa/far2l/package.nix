@@ -16,6 +16,7 @@
   bzip2,
   gnutar,
   xz,
+  nix-update-script,
 
   # Backend options
   withTTYX ? true,
@@ -84,13 +85,13 @@
 
 stdenv.mkDerivation rec {
   pname = "far2l";
-  version = "2.8.0";
+  version = "2.8.0-unstable-28-06-2026";
 
   src = fetchFromGitHub {
     owner = "elfmz";
     repo = "far2l";
-    tag = "v_${version}";
-    hash = "sha256-LP+agJrYxjH6vLAg6cJTU4/9jYGF9iaZzxA7hozDKNY=";
+    rev = "6c9a96308e60fc0d41574126a222a361659553a2";
+    hash = "sha256-tWrpBhdwOdgyiKp2Bog2BHOaNGJnN/W5d75DskYvBY0=";
   };
 
   patches = [
@@ -243,6 +244,8 @@ stdenv.mkDerivation rec {
       ln -sf "$file" "$out/lib/far2l/Plugins/arclite/plug/"
     done
   '';
+
+  passthru.updateScript = nix-update-script { extraArgs = "--version=branch=master"; };
 
   meta = {
     description = "Linux port of FAR Manager v2 with enhanced plugin support";
