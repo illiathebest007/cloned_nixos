@@ -168,7 +168,6 @@ stdenv.mkDerivation (finalAttrs: {
     libxfixes
     libxrender
   ]
-  ++ lib.optional withQt6 qt6.qttools
   ++ lib.optional mpiSupport mpi
   ++ lib.optional pythonSupport tk;
 
@@ -221,6 +220,7 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals ((lib.versionOlder finalAttrs.version "9.6.0") && stdenv.hostPlatform.isLinux) [
     libxcursor
   ]
+  ++ lib.optionals withQt6 [ qt6.qttools ]
   # create meta package providing dist-info for python3Pacakges.vtk that common cmake build does not do
   ++ lib.optionals pythonSupport [
     (python3Packages.mkPythonMetaPackage {
@@ -322,7 +322,6 @@ stdenv.mkDerivation (finalAttrs: {
         package = finalAttrs.finalPackage;
 
         nativeBuildInputs = lib.optionals withQt6 [
-          qt6.qttools
           qt6.wrapQtAppsHook
         ];
       };
