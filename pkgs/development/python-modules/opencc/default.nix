@@ -9,13 +9,13 @@
 
 buildPythonPackage rec {
   pname = "opencc";
-  version = "1.2.0";
+  version = "1.4.0";
   format = "setuptools";
 
   src = fetchPypi {
     pname = "opencc";
     inherit version;
-    hash = "sha256-K7kTx+04hGaybTivTIxLtBndtQMjXQcPDuGySZjvi8o=";
+    hash = "sha256-VWV++G4LKXK7XA/070qaqcUg4RLPY7P8gWZYIvArK2k=";
   };
 
   nativeBuildInputs = [
