@@ -167,7 +167,6 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     libxfixes
     libxrender
-    libxcursor
   ]
   ++ lib.optional withQt6 qt6.qttools
   ++ lib.optional mpiSupport mpi
@@ -218,6 +217,9 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     libx11
     gl2ps
+  ]
+  ++ lib.optionals ((lib.versionOlder finalAttrs.version "9.6.0") && stdenv.hostPlatform.isLinux) [
+    libxcursor
   ]
   # create meta package providing dist-info for python3Pacakges.vtk that common cmake build does not do
   ++ lib.optionals pythonSupport [
