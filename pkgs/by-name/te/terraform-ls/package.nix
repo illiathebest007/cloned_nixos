@@ -6,16 +6,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "terraform-ls";
-  version = "0.38.7";
+  version = "0.38.8";
 
   src = fetchFromGitHub {
     owner = "hashicorp";
     repo = "terraform-ls";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-uxdQHfjqthvNqqLjuuQsIPbjSx7STpH4Pmtw1Z2Npy4=";
+    hash = "sha256-DSvfiAyz1prYu9vUn7EdO1py8qTkpxaBBRtKy8V6LUo=";
   };
 
-  vendorHash = "sha256-GVToa/RfXZaKIPWRkCu6rLN8qU3sI6zmgn4kjeNW6iI=";
+  vendorHash = "sha256-u1x46iY1c0uKKsgadoyxtfSgbLynZ92GRBQ/zxO3epI=";
 
   ldflags = [
     "-s"
