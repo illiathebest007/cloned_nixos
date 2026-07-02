@@ -53,5 +53,16 @@
             "x86_64-linux": "3a729b020acb04aefac2c9b4b29c65b37dd7126a14a04d1ef29acb256d3edbd1"
         },
         "version": "42.5.1"
+    },
+    "43": {
+        "hashes": {
+            "aarch64-darwin": "e6994f68dba65a6371577eaf68ac69a5858d2c52371869837c64affc6157eca5",
+            "aarch64-linux": "6fe9c068cc536b7f10af50ffd0ed7d6f86e399378e3868d10ad35b0899256dd5",
+            "armv7l-linux": "278b706b2d8107936b8009a9c8ecf54c631b1c83aeb03ddd9d0fa4222b80da27",
+            "headers": "0c1r2ph7fdib7vxjgdz4pvf17zall8wwqf7mj89947h4l1bfvnwz",
+            "x86_64-darwin": "c0102711ff41d8329426e2ca7378fa13a467775e721b69ebe413c0898da14f6e",
+            "x86_64-linux": "53b5562e17ed87b728e01318fa4e7f9040709eafa8f2e09b327362e6abaf961c"
+        },
+        "version": "43.0.0"
     }
 }
