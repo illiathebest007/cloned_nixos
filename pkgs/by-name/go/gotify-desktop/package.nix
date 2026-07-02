@@ -9,16 +9,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gotify-desktop";
-  version = "1.4.2";
+  version = "1.4.4";
 
   src = fetchFromGitHub {
     owner = "desbma";
     repo = "gotify-desktop";
     rev = finalAttrs.version;
-    sha256 = "sha256-BD8BqG+YheAGvHWrI1/PqCs6T3O3OwXodZq3gvgh1LU=";
+    sha256 = "sha256-0VUm6VWQSnioy4uu+F5caXTC7L9sxBcKBUkXoTS/yn4=";
   };
 
-  cargoHash = "sha256-CHo3TYNpXdU3g7vKEwmubPKy+COSZ9Ay77nW8IlK9H4=";
+  cargoHash = "sha256-dGuTQ0Gv81UsKXVkXowDp3AjMs58wBu2a1Lt+d8FKCU=";
 
   nativeBuildInputs = [ pkg-config ];
 
