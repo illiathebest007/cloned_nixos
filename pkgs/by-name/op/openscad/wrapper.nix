@@ -9,8 +9,8 @@
 
 f:
 
-assert lib.assertMsg (lib.isFunction f || (lib.isAttrs f && f ? __functor))
-  "openscad.withPackages: Expected `f` to be calable (e.g., 'ps: [ ps.bosl2 ]'), but received a ${lib.typeOf f}.";
+assert lib.assertMsg (lib.isFunction f)
+  "openscad.withPackages: Expected `f` to be callable (e.g., 'ps: [ ps.bosl2 ]'), but received a ${lib.typeOf f}.";
 
 let
   selectedPackages = f openscadPackages;
