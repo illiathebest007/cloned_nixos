@@ -2672,7 +2672,7 @@ with pkgs;
     openrgb-plugin-hardwaresync
   ];
 
-  openscadPackages = dontRecurseIntoAttrs (callPackage ../top-level/openscad-packages.nix { });
+  openscadPackages = recurseIntoAttrs (callPackage ../top-level/openscad-packages.nix { });
 
   opensshPackages = dontRecurseIntoAttrs (callPackage ../tools/networking/openssh { });
 
