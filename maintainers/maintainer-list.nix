@@ -9705,6 +9705,7 @@
     github = "Gambled23";
     githubId = 58153130;
     name = "César González Girón";
+  };
   gamebeaker = {
     github = "gamebeaker";
     githubId = 9269847;
