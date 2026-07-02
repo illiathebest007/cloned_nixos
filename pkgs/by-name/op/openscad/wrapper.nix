@@ -9,15 +9,15 @@
 
 f:
 
-assert lib.assertMsg (builtins.isFunction f)
-  "openscad.withPackages: Expected a function (e.g., 'ps: [ ps.bosl2 ]'), but received a ${builtins.typeOf f}.";
+assert lib.assertMsg (lib.isFunction f || (lib.isAttrs f && f ? __functor))
+  "openscad.withPackages: Expected `f` to be calable (e.g., 'ps: [ ps.bosl2 ]'), but received a ${lib.typeOf f}.";
 
 let
   selectedPackages = f openscadPackages;
 
   validOutputs = map (p: p.outPath or "") (builtins.attrValues openscadPackages);
 
-  invalidPackages = builtins.filter (
+  invalidPackages = lib.filter (
     pkg: !(builtins.elem (pkg.outPath or "") validOutputs)
   ) selectedPackages;
 
