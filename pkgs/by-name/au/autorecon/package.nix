@@ -18,10 +18,10 @@
 # oscanner
 # oracle-scanner
 # redis-tools
-#smbclient smbclient-ng?
-#snmpwalk
-#svwar
-#tnscmd10g
+# smbclient smbclient-ng?
+# snmpwalk
+# svwar
+# tnscmd10g
 
 python3Packages.buildPythonPackage (finalAttrs: {
   pname = "autorecon";
