@@ -27,6 +27,9 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "gtksourceview";
   version = "5.20.0";
 
+  __structuredAttrs = true;
+  strictDeps = true;
+
   outputs = [
     "out"
     "dev"
@@ -75,6 +78,7 @@ stdenv.mkDerivation (finalAttrs: {
   nativeCheckInputs = [
     xvfb-run
     dbus
+    libxml2 # xmllint
   ];
 
   mesonFlags = [
