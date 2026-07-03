@@ -1623,10 +1623,10 @@
   };
 
   matlab = {
-    version = "1.3.0-unstable-2026-03-04";
+    version = "1.3.0-unstable-2026-06-25";
     url = "github:acristoffers/tree-sitter-matlab";
-    rev = "c2390a59016f74e7d5f75ef09510768b4f30217e";
-    hash = "sha256-WgyWvItbysSqeD/LdBr233NYlKF1HaxIDtHIr6BQOjw=";
+    rev = "c9ef947ec67fb6b500d5def4f5e09b56990a9f91";
+    hash = "sha256-PjOJSMWQ0z8vVE38OdFgloFDMbKr/SVOYFTy0krtgRQ=";
     meta = {
       license = lib.licenses.mit;
       maintainers = with lib.maintainers; [
