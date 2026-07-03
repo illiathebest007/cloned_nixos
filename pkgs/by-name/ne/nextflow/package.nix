@@ -34,6 +34,10 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-U0QHIzIbNe9dxqxhGAxJuskR9183UgGgLZQAGB7TKmo=";
   };
 
+  buildInputs = [
+    bash
+  ];
+  
   nativeBuildInputs = [
     makeWrapper
     gradle
