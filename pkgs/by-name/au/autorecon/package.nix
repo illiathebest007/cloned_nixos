@@ -86,7 +86,7 @@ python3Packages.buildPythonPackage (finalAttrs: {
 
   meta = {
     description = "AutoRecon is a multi-threaded network reconnaissance tool which performs automated enumeration of services. ";
-    license = lib.licenses.gpl3;
+    license = lib.licenses.gpl3Only;
     homepage = "https://github.com/AutoRecon/AutoRecon";
     maintainers = with lib.maintainers; [
       Darks1de42
