@@ -17,8 +17,8 @@
 
 stdenv.mkDerivation rec {
   pname = "termius";
-  version = "9.39.0";
-  revision = "263";
+  version = "9.40.1";
+  revision = "264";
 
   src = fetchurl {
     # find the latest version with
@@ -28,7 +28,7 @@ stdenv.mkDerivation rec {
     # and the sha512 with
     # curl -H 'X-Ubuntu-Series: 16' https://api.snapcraft.io/api/v1/snaps/details/termius-app | jq '.download_sha512' -r
     url = "https://api.snapcraft.io/api/v1/snaps/download/WkTBXwoX81rBe3s3OTt3EiiLKBx2QhuS_${revision}.snap";
-    hash = "sha512-DbSUzg84xHx8xnbvbILTXG1KV2v3GQqli732JofYQIma+M2bPfeCchUF50q8qXOSO0kG/UPD5QPJj0baWv9g8w==";
+    hash = "sha512-CQ+ZXDP8RJrZfp+f1GdEy6roeLokj6OwmDcHVRGNbD5dcu14zzjK5JmYXxsr+B2NR9kfPkxQxccG0L0CSz9Oig==";
   };
 
   desktopItem = makeDesktopItem {
