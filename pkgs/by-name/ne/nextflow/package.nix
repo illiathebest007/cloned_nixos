@@ -37,7 +37,7 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [
     bash
   ];
-  
+
   nativeBuildInputs = [
     makeWrapper
     gradle
