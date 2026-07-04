@@ -20,19 +20,19 @@ let
 in
 maven.buildMavenPackage {
   pname = "java-language-server";
-  version = "0.2.46";
+  version = "0.2.48";
 
   src = fetchFromGitHub {
     owner = "georgewfraser";
     repo = "java-language-server";
     # commit hash is used as owner sometimes forgets to set tags. See https://github.com/georgewfraser/java-language-server/issues/104
-    rev = "d7f4303cd233cdad84daffbb871dd4512a2c8da2";
-    sha256 = "sha256-BIcfwz+pLQarnK8XBPwDN2nrdvK8xqUo0XFXk8ZV/h0=";
+    rev = "152bae22725af33eaf6d09a2fb2b881b8c88d996";
+    hash = "sha256-iVD5IcC7mjnCqjj+xRNzfREXOWC9XgYlcX0soCa4oKM=";
   };
 
   mvnFetchExtraArgs.dontConfigure = true;
   mvnJdk = jdk_headless;
-  mvnHash = "sha256-2uthmSjFQ43N5lgV11DsxuGce+ZptZsmRLTgjDo0M2w=";
+  mvnHash = "sha256-mSjz5OM/tMZuiX4kmB1DprvQuIP4EzeDpAr4oQ5T11s=";
 
   nativeBuildInputs = [
     jdk_headless
