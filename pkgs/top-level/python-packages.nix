@@ -21886,6 +21886,8 @@ self: super: with self; {
     llvmPackages = pkgs.llvmPackages_18;
   };
 
+  warp-nn = callPackage ../development/python-modules/warp-nn { };
+
   warrant = callPackage ../development/python-modules/warrant { };
 
   warrant-lite = callPackage ../development/python-modules/warrant-lite { };
