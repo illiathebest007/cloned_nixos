@@ -15,11 +15,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "snd";
-  version = "26.3";
+  version = "26.5";
 
   src = fetchurl {
     url = "mirror://sourceforge/snd/snd-${finalAttrs.version}.tar.gz";
-    hash = "sha256-QKXyNUX2UuVWXJRXZCkwmIysZg5tKPAShTnZTGUdp7Q=";
+    hash = "sha256-i37w1B8CVs/8z5PPFUflKkdFDfuw31/41A/G7yXaoII=";
   };
 
   nativeBuildInputs = [
