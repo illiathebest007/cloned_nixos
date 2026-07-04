@@ -10,16 +10,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "helmfile";
-  version = "1.6.0";
+  version = "1.7.0";
 
   src = fetchFromGitHub {
     owner = "helmfile";
     repo = "helmfile";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-fSFx4N8wN+gNITf8Ebthb3I3aDzpPY7MaljOBC3BUBM=";
+    hash = "sha256-t7xEN0bFZCPW+q3SDOb78s7jQHwPezsRmMz6xNbKmmg=";
   };
 
-  vendorHash = "sha256-YGFLOlev/sX/LA9+9Y3+lsMLsLtMr7xm+uqUuV4xCaY=";
+  vendorHash = "sha256-V0ZSGAGZkgdTdlsUrPCCTIGjGmMrzXQGr4J8nRSMZoA=";
 
   proxyVendor = true; # darwin/linux hash mismatch
 
