@@ -11,13 +11,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libmpdclient";
-  version = "2.24";
+  version = "2.26";
 
   src = fetchFromGitHub {
     owner = "MusicPlayerDaemon";
     repo = "libmpdclient";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-VACe7/RnKgoA3qRIWmjFhCW+GVk9qUGp4+tSXMTo8Bk=";
+    hash = "sha256-1jPbAEPf18CWEp+UzQ0I09TYXne7vNsbXlUzEiOU28M=";
   };
 
   nativeBuildInputs = [
