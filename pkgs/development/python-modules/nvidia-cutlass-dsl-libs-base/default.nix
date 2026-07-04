@@ -29,23 +29,24 @@ let
 
   hashes = {
     x86_64-linux = {
-      cp311 = "sha256-IYsM/q+MMYSTNjUDL1icbBkFE/Pv4LIysFtp0LW+XEs=";
-      cp312 = "sha256-oz2DkFz8p6LbIDSi9liUECR1XXXBtQDJOqy+YWTsAwA=";
-      cp313 = "sha256-Gd4Dm7NJa6qAbPIsimi5id2ZihKYR9PYu4MNNLp3fwg=";
-      cp314 = "sha256-Xj3sJ4B7XSQ0eeWX8shGtWC4m4DXfyUmiWOeZzcxPRA=";
+      cp311 = "sha256-kKPnph0RCo7QBaroOGnG5dygcj42KYKXwHgOIdtZwBY=";
+      cp312 = "sha256-5BzV203ktTXDCunKRBK5V4AKYlYAGa6R+lHPPqib8lQ=";
+      cp313 = "sha256-fyc1e4fFx5c0TMoHPx3PACMq70J9rxYa2zzYewQ+N8k=";
+      cp314 = "sha256-d34Dt+HYUIUZbqoVEsvBO3pVLti1dV44k+VHyoTqrLc=";
     };
     aarch64-linux = {
-      cp311 = "sha256-0I/rlCm9hyAi0B/XkKapze1XoU9OorJSXtYu5KMvX38=";
-      cp312 = "sha256-l2g+5iMexXxPe/0s5TFx1/o4Bc+PMH3dI47XVwdEbNs=";
-      cp313 = "sha256-/ikvI1LniluT91AYEaA199iUX8GYZCawvozueoy7Lh8=";
-      cp314 = "sha256-M/2vaRZTr0UgbH5BFK1T6/8mCxqDdAHlSXdc2dDMJo8=";
+      cp311 = "sha256-ZpIAEAExoLjyh2xTXqUyyWczWTZnhZPBOs7YJzynUj4=";
+      cp312 = "sha256-ZBJXKJmxxtGC5RayDysKIYdOyI0lI05gQPsqQ4Heeho=";
+      cp313 = "sha256-e19VAsyCcDn0J4nh4qya73AQ9NJu9LnWb0qwgtoLzSw=";
+      cp314 = "sha256-oM3gm3FnCCK69B6dAudog/ImrJebGFnKMv3VHNNHIOo=";
     };
   };
 in
 buildPythonPackage (finalAttrs: {
   pname = "nvidia-cutlass-dsl-libs-base";
-  version = "4.6.0.dev0";
+  version = "4.6.0";
   format = "wheel";
+  __structuredAttrs = true;
 
   src = fetchPypi {
     pname = "nvidia_cutlass_dsl_libs_base";

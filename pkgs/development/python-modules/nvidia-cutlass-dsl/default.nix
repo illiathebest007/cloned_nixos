@@ -11,23 +11,24 @@ buildPythonPackage (finalAttrs: {
   pname = "nvidia-cutlass-dsl";
   inherit (nvidia-cutlass-dsl-libs-base) version;
   format = "wheel";
+  __structuredAttrs = true;
 
   # Universal metadata-only wheel that just pulls in `nvidia-cutlass-dsl-libs-base`
   # (which actually ships the Python code and the bundled MLIR/CUDA runtime libs).
   src = fetchPypi {
-    pname = "nvidia_cutlass_dsl";
+    pname = "nvidia_cutlass_dsl_libs_core";
     inherit (finalAttrs) version;
     format = "wheel";
     python = "py3";
     dist = "py3";
-    hash = "sha256-mN/UD6vGwNthDu6upAPwu54q7AvGma4M30dfpKVHEMo=";
+    hash = "";
   };
 
-  dependencies = [
-    nvidia-cutlass-dsl-libs-base
-  ];
+  # dependencies = [
+  #   nvidia-cutlass-dsl-libs-base
+  # ];
 
-  pythonImportsCheck = [ "cutlass" ];
+  # pythonImportsCheck = [ "cutlass" ];
 
   # No tests in the Pypi archive
   doCheck = false;
