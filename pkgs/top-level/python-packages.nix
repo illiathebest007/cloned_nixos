@@ -21878,8 +21878,11 @@ self: super: with self; {
   warlock = callPackage ../development/python-modules/warlock { };
 
   warp-lang = callPackage ../development/python-modules/warp-lang {
-    stdenv = if stdenv.hostPlatform.isDarwin then pkgs.llvmPackages_19.stdenv else pkgs.stdenv;
-    llvmPackages = pkgs.llvmPackages_19;
+    # Pinned to LLVM 18, the version warp bundles and builds its native code against.
+    # LLVM 19+ changed llvm::sys::getHostCPUFeatures() to return the feature map instead of taking
+    # an out-parameter, which fails to compile in warp/native/clang/clang.cpp.
+    stdenv = if stdenv.hostPlatform.isDarwin then pkgs.llvmPackages_18.stdenv else pkgs.stdenv;
+    llvmPackages = pkgs.llvmPackages_18;
   };
 
   warrant = callPackage ../development/python-modules/warrant { };
