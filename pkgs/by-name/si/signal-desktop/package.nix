@@ -4,6 +4,7 @@
   lib,
   nodejs_24,
   pnpm_10,
+  pnpm_11,
   node-gyp,
   fetchPnpmDeps,
   pnpmConfigHook,
@@ -13,6 +14,7 @@
   makeWrapper,
   callPackage,
   fetchFromGitHub,
+  fetchpatch2,
   fetchurl,
   jq,
   makeDesktopItem,
@@ -32,22 +34,25 @@ assert lib.warnIf (commandLineArgs != "")
   true;
 let
   nodejs = nodejs_24;
-  pnpm = pnpm_10;
+  pnpm = pnpm_11;
   electron = electron_42;
 
   libsignal-node = callPackage ./libsignal-node.nix { inherit nodejs; };
-  signal-sqlcipher = callPackage ./signal-sqlcipher.nix { inherit pnpm nodejs; };
+  signal-sqlcipher = callPackage ./signal-sqlcipher.nix {
+    pnpm = pnpm_10;
+    inherit nodejs;
+  };
 
   webrtc = callPackage ./webrtc.nix { };
   ringrtc = callPackage ./ringrtc.nix { inherit webrtc; };
 
-  version = "8.15.0";
+  version = "8.17.0";
 
   src = fetchFromGitHub {
     owner = "signalapp";
     repo = "Signal-Desktop";
     tag = "v${version}";
-    hash = "sha256-SiOgNUll6J+EZNlmM6yhXakOc5qFCFRE/GczhaH57Vo=";
+    hash = "sha256-GajY6TyBcvENokd28cez/k6ojKRN6hV/8qvF8r/uWMQ=";
     # Emoji font files will be added in `postFetch` if `withAppleEmojis` is enabled. They
     # are fetched separately below.
     postFetch = ''
@@ -67,11 +72,28 @@ let
     src = src + "/sticker-creator";
 
     pnpmDeps = fetchPnpmDeps {
-      inherit (finalAttrs) pname src version;
+      inherit (finalAttrs)
+        pname
+        src
+        version
+        patches
+        ;
       inherit pnpm;
       fetcherVersion = 4;
-      hash = "sha256-WmDSa4PrASaqs8X68LYaPBeE+i+Jh3FfWF30SseN74Y=";
+      hash = "sha256-CG1j+t9jLKZgRVFuW9Mo7yBxKGzLu0bmE21t7NDLoVM=";
     };
+
+    patches = [
+      # Upstream updated sticker-creator/package.json
+      # but forgot to refresh the lockfile:
+      # https://github.com/signalapp/Signal-Desktop/pull/7947
+      (fetchpatch2 {
+        name = "signal-desktop-sticker-creator-lockfile.patch";
+        url = "https://patch-diff.githubusercontent.com/raw/signalapp/Signal-Desktop/pull/7947.patch?full_index=1";
+        stripLen = 1;
+        hash = "sha256-sYIUc83blLuuVL3Abyjke9HWU6Dh3zKTguNNMgFf59A=";
+      })
+    ];
 
     strictDeps = true;
     nativeBuildInputs = [
@@ -149,6 +171,11 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace config/production.json \
       --replace-fail '"updatesEnabled": true' '"updatesEnabled": false'
 
+    # pnpm 11 verifies node_modules before every `pnpm run`, which fails
+    # after nixpkgs swaps in the prebuilt native modules below.
+    substituteInPlace pnpm-workspace.yaml \
+      --replace-fail "verifyDepsBeforeRun: prompt" "verifyDepsBeforeRun: false"
+
     # Nix builds do not need upstream release hooks (notarization and
     # language-pack postprocessing), and they expect a different macOS
     # app layout than nixpkgs' Electron provides.
@@ -172,13 +199,13 @@ stdenv.mkDerivation (finalAttrs: {
       ;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-/z+P9mb7Cm3FzzMpV6Da6THcHd73JgPuuB0Gx8KwKcc=";
+    hash = "sha256-WvWqD7k0KP9m7Geb6iQOtORLW9ir4x6hrPTL+fn3vFM=";
   };
 
   env = {
     ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
     SIGNAL_ENV = "production";
-    SOURCE_DATE_EPOCH = 1781737260;
+    SOURCE_DATE_EPOCH = 1782926701;
   };
 
   preBuild = ''
@@ -232,6 +259,14 @@ stdenv.mkDerivation (finalAttrs: {
     node-gyp rebuild
     popd
     test -f node_modules/fs-xattr/build/Release/xattr.node
+
+    # @signalapp/windows-ucv is imported on all platforms, but its TypeScript
+    # output is normally produced by its preinstall script. pnpmConfigHook runs
+    # `pnpm install --ignore-scripts`, so build it explicitly.
+    pushd packages/windows-ucv
+    pnpm run build
+    popd
+    test -f node_modules/@signalapp/windows-ucv/dist/index.js
 
     cp -r ${electron.dist} electron-dist
     chmod -R u+w electron-dist
