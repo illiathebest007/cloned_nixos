@@ -4,6 +4,8 @@
   fetchFromGitHub,
   makeBinaryWrapper,
   replaceVars,
+  pass,
+  passage,
   age,
   unixtools,
   coreutils,
@@ -35,6 +37,7 @@ stdenv.mkDerivation (finalAttrs: {
       getopt = unixtools.getopt;
     })
     ./set-correct-program-name-for-sleep.patch
+    ./extension-dir.patch
   ];
 
   nativeBuildInputs = [ makeBinaryWrapper ];
@@ -67,6 +70,9 @@ stdenv.mkDerivation (finalAttrs: {
     "PREFIX=$(out)"
     "WITH_ALLCOMP=yes"
   ];
+  passthru = {
+    withExtensions = pass.withExtensions.override { pass = passage; };
+  };
 
   meta = {
     description = "Stores, retrieves, generates, and synchronizes passwords securely";
