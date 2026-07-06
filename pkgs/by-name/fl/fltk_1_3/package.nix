@@ -59,6 +59,21 @@ stdenv.mkDerivation (finalAttrs: {
 
   postPatch = ''
     patchShebangs documentation/make_*
+  ''
+  # Upstream hard-codes the CMake package config install path to
+  # `FLTK.framework/Resources/CMake` on Apple, but we build FLTK as plain
+  # shared dylibs (no framework target is ever created). That path then
+  # becomes an empty `FLTK.framework/` directory holding only the CMake
+  # config files -- no Mach-O binary, no `Headers/`. Downstream
+  # `find_package(FLTK)` (module mode) resolves the main FLTK library to
+  # that bare directory, and the linker fails with
+  # `file cannot be mmap()ed, errno=22`, which surfaces in consumers such
+  # as tigervnc as a misleading "Incompatible version of FLTK". Install
+  # the package config to the standard `lib/cmake/FLTK` location instead,
+  # which also lets config-mode `find_package(FLTK)` work.
+  + lib.optionalString stdenv.hostPlatform.isDarwin ''
+    substituteInPlace CMake/setup.cmake \
+      --replace-fail 'set (FLTK_CONFIG_PATH FLTK.framework/Resources/CMake)' 'set (FLTK_CONFIG_PATH lib/cmake/FLTK)'
   '';
 
   nativeBuildInputs = [
@@ -156,9 +171,6 @@ stdenv.mkDerivation (finalAttrs: {
       mv bin/{test,examples}/* $bin/bin/
     ''
     + lib.optionalString stdenv.hostPlatform.isDarwin ''
-      mkdir -p $out/Library/Frameworks
-      mv $out{,/Library/Frameworks}/FLTK.framework
-
       moveAppBundles() {
         echo "Moving and symlinking $1"
         appname="$(basename "$1")"
