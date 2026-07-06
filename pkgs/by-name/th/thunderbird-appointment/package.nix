@@ -2,7 +2,7 @@
   lib,
   fetchFromGitHub,
   buildNpmPackage,
-  nodejs_20,
+  nodejs_22,
   python3,
   makeWrapper,
   nixosTests,
@@ -38,7 +38,7 @@ pythonPackages.buildPythonApplication (
     frontend = buildNpmPackage (frontendAttrs: {
       pname = "thunderbird-appointment-frontend";
       inherit version src;
-      nodejs = nodejs_20;
+      nodejs = nodejs_22;
 
       sourceRoot = "source/frontend";
       npmDepsHash = "sha256-xsifpdFtDJx3eW5kXw4Bg4udXxyySuX8cLgH+rK3WLo=";
@@ -160,7 +160,7 @@ pythonPackages.buildPythonApplication (
 
     pythonImportsCheck = [ "appointment" ];
 
-    pytestFlagsArray = [
+    pytestFlags = [
       "--disable-warnings"
       "-s"
     ];
