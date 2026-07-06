@@ -19,13 +19,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "magic-vlsi";
-  version = "8.3.629";
+  version = "8.3.670";
 
   src = fetchFromGitHub {
     owner = "RTimothyEdwards";
     repo = "magic";
     tag = finalAttrs.version;
-    hash = "sha256-K/w2El2jkXN8qIa0kWvN8rCKWzjd8DcM3O6hb5UVQnw=";
+    hash = "sha256-US41ujle7c168+/eR/xfw1j1cHIKa4PUpcoT/OYIy2g=";
     leaveDotGit = true;
   };
 
