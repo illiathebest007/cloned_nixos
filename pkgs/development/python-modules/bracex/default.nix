@@ -8,12 +8,12 @@
 
 buildPythonPackage rec {
   pname = "bracex";
-  version = "2.6";
+  version = "3.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-mPE0fNd+Iu6NlnowrU4xCyM/d1Tb8x/z/Ot2FFukfcc=";
+    hash = "sha256-tz9xjWvZjYQZ5F3wJCbIbplnwXmUn3eTQNbDqMg7kRE=";
   };
 
   nativeBuildInputs = [ hatchling ];
