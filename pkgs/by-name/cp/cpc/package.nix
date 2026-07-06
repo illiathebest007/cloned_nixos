@@ -6,16 +6,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cpc";
-  version = "4.0.0";
+  version = "4.2.0";
 
   src = fetchFromGitHub {
     owner = "probablykasper";
     repo = "cpc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Gd2bFOyPERcwTGurJJDMNrRjFq7smtkgFMGUXxZVwaI=";
+    hash = "sha256-i0mbEwIk+M9KDFBqkNfg6vfC0ddKzzDo2xxyFrNfVwI=";
   };
 
-  cargoHash = "sha256-visApJ3DgQ1ohaQ2IE63bzdf0RuQI4NnpQqspP8WKjg=";
+  cargoHash = "sha256-mcvc6meUQqOS2miImi3LRNNc0kQsUSjkF6RnQuIZKF4=";
 
   meta = {
     mainProgram = "cpc";
