@@ -21,7 +21,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "yairm210";
     repo = "Unciv";
     tag = finalAttrs.version;
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-KIPxYbMczG4IVgJWMlok1yjt2CR1rrDb+5ly45Nm7lU=";
   };
 
   nativeBuildInputs = [
