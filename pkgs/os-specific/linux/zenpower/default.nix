@@ -8,13 +8,13 @@
 
 stdenv.mkDerivation rec {
   pname = "zenpower";
-  version = "unstable-2025-12-20";
+  version = "0.2.0-unstable-2026-06-30";
 
   src = fetchFromGitHub {
     owner = "AliEmreSenel";
     repo = "zenpower3";
-    rev = "dc4f1e2d2f5e26ad5b314497485419cb240e7134";
-    hash = "sha256-NvCBog1rAAjbhT9dMOjsmio6lVZ9h36XvOiE7znJdTo=";
+    rev = "980acac0d81feb2f8fb80a8f5db8b5229ea0ce74";
+    hash = "sha256-zMR4CmOsrQti9uaZVbkXXLN140TjoTEwmHR4CJ73/0U=";
   };
 
   hardeningDisable = [ "pic" ];
