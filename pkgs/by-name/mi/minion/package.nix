@@ -10,12 +10,14 @@
 }:
 
 let
-  openjfx_jdk = openjfx21.override { withWebKit = true; };
+  openjfxJdk = openjfx21.override { withWebKit = true; };
   openjdk = openjdk21.override {
     enableJavaFX = true;
-    inherit openjfx_jdk;
+    openjfx_jdk = openjfxJdk;
   };
 
+  # Wrapper class to bypass "JavaFX runtime components are missing" error
+  # which occurs when the main entrypoint class directly extends Application.
   launcherSrc = builtins.toFile "Launcher.java" ''
     public class Launcher {
         public static void main(String[] args) {
@@ -46,7 +48,7 @@ stdenvNoCC.mkDerivation rec {
 
     cp ${launcherSrc} Launcher.java
 
-    JFX_MODULES="${openjfx_jdk}/modules/javafx.base:${openjfx_jdk}/modules/javafx.controls:${openjfx_jdk}/modules/javafx.graphics:${openjfx_jdk}/modules/javafx.fxml:${openjfx_jdk}/modules/javafx.web:${openjfx_jdk}/modules/javafx.media:${openjfx_jdk}/modules/javafx.swing"
+    JFX_MODULES="${openjfxJdk}/modules/javafx.base:${openjfxJdk}/modules/javafx.controls:${openjfxJdk}/modules/javafx.graphics:${openjfxJdk}/modules/javafx.fxml:${openjfxJdk}/modules/javafx.web:${openjfxJdk}/modules/javafx.media:${openjfxJdk}/modules/javafx.swing"
 
     ${openjdk}/bin/javac -cp "Minion-jfx.jar:lib/*:$JFX_MODULES" Launcher.java -d .
 
@@ -62,20 +64,22 @@ stdenvNoCC.mkDerivation rec {
     install -D Minion-jfx.jar "$out/share/minion/Minion-jfx.jar"
     cp -r ./lib "$out/share/minion/"
 
-    JFX_MODULES="${openjfx_jdk}/modules/javafx.base:${openjfx_jdk}/modules/javafx.controls:${openjfx_jdk}/modules/javafx.graphics:${openjfx_jdk}/modules/javafx.fxml:${openjfx_jdk}/modules/javafx.web:${openjfx_jdk}/modules/javafx.media:${openjfx_jdk}/modules/javafx.swing"
-    JFX_NATIVE="${openjfx_jdk}/modules_libs/javafx.graphics:${openjfx_jdk}/modules_libs/javafx.web:${openjfx_jdk}/modules_libs/javafx.media"
+    runHook postInstall
+  '';
+
+  # gappsWrapperArgs is populated during fixupPhase, so makeWrapper must run in preFixup.
+  # Reference: https://ryantm.github.io/nixpkgs/languages-frameworks/gnome/
+  # JFX_NATIVE prevents "Graphics Device initialization failed" errors.
+  preFixup = ''
+    JFX_MODULES="${openjfxJdk}/modules/javafx.base:${openjfxJdk}/modules/javafx.controls:${openjfxJdk}/modules/javafx.graphics:${openjfxJdk}/modules/javafx.fxml:${openjfxJdk}/modules/javafx.web:${openjfxJdk}/modules/javafx.media:${openjfxJdk}/modules/javafx.swing"
+    JFX_NATIVE="${openjfxJdk}/modules_libs/javafx.graphics:${openjfxJdk}/modules_libs/javafx.web:${openjfxJdk}/modules_libs/javafx.media"
 
     makeWrapper ${lib.getExe openjdk} $out/bin/minion \
       "''${gappsWrapperArgs[@]}" \
       --add-flags "-Djava.library.path=$JFX_NATIVE" \
       --add-flags "-cp $out/share/minion:$out/share/minion/Minion-jfx.jar:$out/share/minion/lib/*:$JFX_MODULES" \
       --add-flags "--add-opens=java.base/java.lang=ALL-UNNAMED" \
-      --add-flags "--add-exports=javafx.graphics/com.sun.javafx.css=ALL-UNNAMED" \
-      --add-flags "--add-exports=javafx.graphics/javafx.scene.image=ALL-UNNAMED" \
-      --add-flags "--add-opens=javafx.graphics/javafx.scene.image=ALL-UNNAMED" \
       --add-flags "Launcher"
-
-    runHook postInstall
   '';
 
   desktopItems = [
