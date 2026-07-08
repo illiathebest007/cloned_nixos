@@ -40,6 +40,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   meta = {
     description = "App to manage software development and track bugs";
     homepage = "https://linear.app/";
+    mainDarwinApp = "Linear.app";
     license = lib.licenses.unfree;
     maintainers = with lib.maintainers; [ iniw ];
     platforms = lib.platforms.darwin;
