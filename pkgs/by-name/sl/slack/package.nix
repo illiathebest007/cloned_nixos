@@ -21,6 +21,7 @@ let
     changelog = "https://slack.com/release-notes";
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     license = lib.licenses.unfree;
+    mainDarwinApp = "Slack.app";
     maintainers = with lib.maintainers; [
       mmahut
       prince213
