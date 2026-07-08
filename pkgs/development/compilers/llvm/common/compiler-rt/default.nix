@@ -31,12 +31,19 @@
   # making them part of builtins.a. Unless no dynamic linking is used at
   # all, this is the correct setup as it ensures the locks are unique in
   # memory.
-  withAtomicsLib ? stdenv.hostPlatform.hasSharedLibraries,
+  # Windows bootstrap toolchains cannot link this before the MinGW CRT
+  # import libraries exist.
+  withAtomicsLib ?
+    stdenv.hostPlatform.hasSharedLibraries && !stdenv.hostPlatform.isWindows,
   # If withAtomics is enabled, this selects the pthreads-based
   # implementation of the routines instead of the implementation
   # using ad-hoc mutexes (which doesn't depend on libc at all).
   # Use of pthreads helps code play better with sanitizers.
-  withAtomicsPthread ? lib.versionAtLeast release_version "19" && stdenv.cc.libc != null,
+  # MinGW bootstrap sysroots do not always have pthread.h available.
+  withAtomicsPthread ?
+    lib.versionAtLeast release_version "19"
+    && stdenv.cc.libc != null
+    && !stdenv.hostPlatform.isWindows,
 
   # In recent releases, the compiler-rt build seems to produce
   # many `libclang_rt*` libraries, but not a single unified
@@ -208,7 +215,7 @@ stdenv.mkDerivation (finalAttrs: {
       # Fixes https://github.com/NixOS/nixpkgs/issues/393603
       (lib.cmakeBool "COMPILER_RT_DISABLE_AARCH64_FMV" true)
   ++ lib.optionals withAtomics [
-    (lib.cmakeBool "COMPILER_RT_EXCLUDE_ATOMIC_BUILTIN" (!withAtomicsLib))
+    (lib.cmakeBool "COMPILER_RT_EXCLUDE_ATOMIC_BUILTIN" false)
     (lib.cmakeBool "COMPILER_RT_BUILD_STANDALONE_LIBATOMIC" withAtomicsLib)
     (lib.cmakeBool "COMPILER_RT_LIBATOMIC_USE_PTHREAD" withAtomicsPthread)
   ]
