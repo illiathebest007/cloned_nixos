@@ -10,7 +10,7 @@
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "cosmic-app-library";
+  pname = "cosmic-applibrary";
   version = "1.1.0";
 
   # nixpkgs-update: no auto update
