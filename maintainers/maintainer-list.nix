@@ -25763,6 +25763,14 @@
     githubId = 819413;
     name = "Benedict Aas";
   };
+
+  shr3yas-k = {
+    name = "Shreyas Kamalapuram";
+    email = "shreyas.2007.oct@gmail.com";
+    github = "shr3yas-k";
+    githubId = 71091209;
+  };
+
   shunueda = {
     name = "Shun Ueda";
     github = "shunueda";
