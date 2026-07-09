@@ -3495,8 +3495,8 @@ with pkgs;
     }
   );
 
-  gnat14 = wrapCC (
-    gcc14.cc.override {
+  gnat14 = wrapCCWith {
+    cc = gcc14.cc.override {
       name = "gnat";
       langC = true;
       langCC = false;
@@ -3519,11 +3519,12 @@ with pkgs;
           overrideCC gccStdenv gnat-bootstrap14
         else
           stdenv;
-    }
-  );
+    };
+    apple-sdk = apple-sdk_15;
+  };
 
-  gnat15 = wrapCC (
-    gcc15.cc.override {
+  gnat15 = wrapCCWith {
+    cc = gcc15.cc.override {
       name = "gnat";
       langC = true;
       langCC = false;
@@ -3546,11 +3547,12 @@ with pkgs;
           overrideCC gccStdenv gnat-bootstrap15
         else
           stdenv;
-    }
-  );
+    };
+    apple-sdk = apple-sdk_15;
+  };
 
-  gnat16 = wrapCC (
-    gcc16.cc.override {
+  gnat16 = wrapCCWith {
+    cc = gcc16.cc.override {
       name = "gnat";
       langC = true;
       langCC = false;
@@ -3573,8 +3575,9 @@ with pkgs;
           overrideCC gccStdenv gnat-bootstrap16
         else
           stdenv;
-    }
-  );
+    };
+    apple-sdk = apple-sdk_15;
+  };
 
   gnat-bootstrap = pkgs."gnat-bootstrap${toString default-gcc-version}";
 
