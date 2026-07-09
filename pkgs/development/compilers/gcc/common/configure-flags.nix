@@ -266,6 +266,11 @@ let
     ++ lib.optional (
       hostIsTarget && targetPlatform.isx86_32
     ) "--with-arch=${stdenv.hostPlatform.parsed.cpu.name}"
+    ++ lib.optionals (targetPlatform.isDarwin && targetPlatform.isAarch64 && langAda) [
+      "--build=aarch64-apple-darwin20.0.0"
+      "--target=aarch64-apple-darwin20.0.0"
+      "--host=aarch64-apple-darwin20.0.0"
+    ]
     ++ lib.optional (targetPlatform.isNetBSD || targetPlatform.isCygwin) "--disable-libssp" # Provided by libc.
     ++ lib.optionals hostPlatform.isSunOS [
       "--enable-long-long"

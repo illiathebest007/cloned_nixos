@@ -326,11 +326,13 @@ pipe
 
       dontDisableStatic = true;
 
-      configurePlatforms = [
-        "build"
-        "host"
-        "target"
-      ];
+      configurePlatforms =
+        lib.optional (!(targetPlatform.isDarwin && targetPlatform.isAarch64 && langAda))
+          [
+            "build"
+            "host"
+            "target"
+          ];
 
       configureFlags = callFile ./common/configure-flags.nix { inherit targetPrefix; };
 
