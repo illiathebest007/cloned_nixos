@@ -1,8 +1,10 @@
 {
   buildPythonPackage,
   click,
+  fake-useragent,
   fastapi,
   fetchFromGitHub,
+  httpx,
   lib,
   lxml,
   mcp,
@@ -15,23 +17,28 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "ddgs";
-  version = "9.14.2";
+  version = "9.14.4";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "deedy5";
     repo = "ddgs";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-4kTGiEVsmjlPH8pAbAoeTrC6a/ZshsPSErmPkLRwR9A=";
+    hash = "sha256-iKDdNt26Rpm6ogcvvy+tSCj4Ra7m3Jc2EhjQcFyVSvM=";
   };
 
   build-system = [ setuptools ];
 
   dependencies = [
     click
+    fake-useragent
+    httpx
     lxml
     primp
-  ];
+  ]
+  ++ httpx.optional-dependencies.http2
+  ++ httpx.optional-dependencies.socks
+  ++ httpx.optional-dependencies.brotli;
 
   optional-dependencies = {
     api = [
