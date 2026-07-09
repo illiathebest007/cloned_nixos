@@ -11,16 +11,29 @@
 let
   version = "25.0.0";
 
-  gprConfigKbSrc = fetchFromGitHub {
-    name = "gprconfig-kb-${version}-src";
-    owner = "AdaCore";
-    repo = "gprconfig_kb";
-    rev = "v${version}";
-    sha256 = "09x1njq0i0z7fbwg0mg39r5ghy7369avbqvdycfj67lpmw17gb1r";
-  };
-in
+  gprconfig_kb = stdenv.mkDerivation (finalAttrs: {
+    pname = "gprconfig-kb";
+    inherit version;
 
-stdenv.mkDerivation {
+    src = fetchFromGitHub {
+      owner = "AdaCore";
+      repo = "gprconfig_kb";
+      tag = "v${finalAttrs.version}";
+      hash = "sha256-Oax3Aq+XHiMd823jtVUy43j4Sk7jVfD4cueDCLC0oSc=";
+    };
+
+    installPhase = ''
+      mkdir -p $out
+      cp -r . $out
+    '';
+
+    meta = {
+      description = "GPRbuild compiler knowledge base";
+      homepage = "https://github.com/AdaCore/gprconfig_kb";
+    };
+  });
+in
+stdenv.mkDerivation (finalAttrs: rec {
   pname = "gprbuild-boot";
   inherit version;
 
@@ -29,7 +42,7 @@ stdenv.mkDerivation {
     owner = "AdaCore";
     repo = "gprbuild";
     rev = "v${version}";
-    sha256 = "1mqsmc0q5bzg8223ls18kbvaz6mhzjz7ik8d3sqhhn24c0j6wjaw";
+    hash = "sha256-XEluJGBEWAixHg3NeL78sJqv9pooaDqEQO+vggGrGtc=";
   };
 
   nativeBuildInputs = [
@@ -51,16 +64,6 @@ stdenv.mkDerivation {
     })
   ];
 
-  postPatch = ''
-    # The Makefile uses gprbuild to build gprbuild which
-    # we can't do at this point, delete it to prevent the
-    # default phases from failing.
-    rm Makefile
-
-    # make sure bootstrap script runs
-    patchShebangs --build bootstrap.sh
-  '';
-
   # This setupHook populates GPR_PROJECT_PATH which is used by
   # gprbuild to find dependencies. It works quite similar to
   # the pkg-config setupHook in the sense that it also splits
@@ -79,13 +82,61 @@ stdenv.mkDerivation {
     ./gpr-project-darwin-rpath-hook.sh
   ];
 
+  buildPhase = ''
+    runHook preBuild
+
+    rm -rf share/gprconfig
+    cp -r ${finalAttrs.finalPackage.passthru.gprconfig_kb}/db share/gprconfig
+
+    putUsage=gpr/src/gpr-util-put_resource_usage
+    rm -f ''${putUsage}.adb
+    ln -s "$PWD/''${putUsage}__unix.adb" ''${putUsage}.adb
+
+    $CC -c $CFLAGS gpr/src/gpr_imports.c
+
+    for bin in gprbuild gprconfig gprclean gprinstall gprname gprls; do
+      gnatmake \
+        -I$PWD/src \
+        -I$PWD/gpr/src \
+        -I${xmlada.src}/sax \
+        -I${xmlada.src}/dom \
+        -I${xmlada.src}/schema \
+        -I${xmlada.src}/unicode \
+        -I${xmlada.src}/input_sources \
+        "$bin"-main \
+        -o "$bin" \
+        -largs gpr_imports.o
+    done
+
+    for lib in gprlib gprbind; do
+      gnatmake \
+        -I$PWD/src \
+        -I$PWD/gpr/src \
+        -I${xmlada.src}/sax \
+        -I${xmlada.src}/dom \
+        -I${xmlada.src}/schema \
+        -I${xmlada.src}/unicode \
+        -I${xmlada.src}/input_sources \
+        "$lib" \
+        -largs gpr_imports.o
+    done
+
+    runHook postBuild
+  '';
+
   installPhase = ''
     runHook preInstall
 
-    ./bootstrap.sh \
-      --with-xmlada=${xmlada.src} \
-      --with-kb=${gprConfigKbSrc} \
-      --prefix=$out
+    mkdir -p $out/bin
+    mkdir -p $out/libexec/gprbuild
+    mkdir -p $out/share/gprconfig
+    mkdir -p $out/share/gpr
+
+    install -m755 gprbuild gprconfig gprclean gprinstall gprname gprls $out/bin
+    install -m755 gprlib gprbind $out/libexec/gprbuild
+    install -m644 share/gprconfig/*.xml $out/share/gprconfig
+    install -m644 share/gprconfig/*.ent $out/share/gprconfig
+    install -m644 share/_default.gpr $out/share/gpr/_default.gpr
 
     # Install custom compiler description which can detect nixpkgs'
     # GNAT wrapper as a proper Ada compiler. The default compiler
@@ -99,10 +150,15 @@ stdenv.mkDerivation {
     # created by the cc-wrapper to find the associated runtime
     # libraries and use gnatmake instead of gnatls to find GNAT's
     # bin directory.
+
     install -m644 ${./nixpkgs-gnat.xml} $out/share/gprconfig/nixpkgs-gnat.xml
 
     runHook postInstall
   '';
+
+  passthru = {
+    inherit gprconfig_kb;
+  };
 
   meta = {
     description = "Multi-language extensible build tool";
@@ -110,11 +166,5 @@ stdenv.mkDerivation {
     license = lib.licenses.gpl3Plus;
     maintainers = [ lib.maintainers.sternenseemann ];
     platforms = lib.platforms.all;
-    # gprbuild-boot builds on darwin, but `gprconfig` stack overflows whenever
-    # it runs during the enumeration of available toolchains
-    # This doesn't seem to be a problem with our compiler definition `./nixpkgs-gnat.xml`
-    # as a gprbuild system without that configuration also stack faults.
-    # Maybe a linker issue?
-    broken = stdenv.hostPlatform.isDarwin;
   };
-}
+})

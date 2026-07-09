@@ -7,7 +7,7 @@
   xmlada,
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation rec {
   pname = "gprbuild";
 
   # See ./boot.nix for an explanation of the gprbuild setupHook,
@@ -30,11 +30,17 @@ stdenv.mkDerivation {
     xmlada
   ];
 
+  target =
+    if stdenv.targetPlatform.isDarwin && stdenv.targetPlatform.isAarch64 then
+      "aarch64-apple-darwin20.0.0"
+    else
+      stdenv.hostPlatform.config;
+
   makeFlags = [
     "ENABLE_SHARED=${lib.boolToYesNo (!stdenv.hostPlatform.isStatic)}"
     "PROCESSORS=$(NIX_BUILD_CORES)"
     # confusingly, for gprbuild --target is autoconf --host
-    "TARGET=${stdenv.hostPlatform.config}"
+    "TARGET=${target}"
     "prefix=${placeholder "out"}"
   ]
   ++ lib.optionals (!stdenv.hostPlatform.isStatic) [
@@ -47,13 +53,7 @@ stdenv.mkDerivation {
     NIX_LDFLAGS = "-headerpad_max_install_names";
   };
 
-  patches =
-    gprbuild-boot.patches
-    # Fixes gprbuild being linked statically always. Based on the AUR's patch:
-    # https://aur.archlinux.org/cgit/aur.git/plain/0001-Makefile-build-relocatable-instead-of-static-binary.patch?h=gprbuild&id=bac524c76cd59c68fb91ef4dfcbe427357b9f850
-    ++ lib.optionals (!stdenv.hostPlatform.isStatic) [
-      ./gprbuild-relocatable-build.patch
-    ];
+  patches = gprbuild-boot.patches;
 
   buildFlags = [
     "all"
