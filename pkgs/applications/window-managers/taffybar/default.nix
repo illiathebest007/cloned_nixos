@@ -1,7 +1,6 @@
 {
   stdenv,
-  ghcWithPackages,
-  taffybar,
+  haskellPackages,
   makeWrapper,
   packages ? (x: [ ]),
 }:
@@ -14,6 +13,7 @@ let
     ]
     ++ packages self
   );
+  inherit (haskellPackages) ghcWithPackages taffybar;
 in
 stdenv.mkDerivation {
   pname = "taffybar-with-packages";
