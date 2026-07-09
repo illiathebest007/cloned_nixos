@@ -10,13 +10,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "last";
-  version = "1651";
+  version = "1652";
 
   src = fetchFromGitLab {
     owner = "mcfrith";
     repo = "last";
     tag = finalAttrs.version;
-    hash = "sha256-TAc9prYydX5XO31f6p5DD7XMxVbNOW9ROtB7Agd7t8c=";
+    hash = "sha256-J6Gy/DJPOlCVg/UhV80kECPxfbVrk1Bji1XntOJB8NQ=";
   };
 
   nativeBuildInputs = [
