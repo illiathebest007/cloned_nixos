@@ -7,16 +7,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "atmos";
-  version = "1.220.0";
+  version = "1.222.0";
 
   src = fetchFromGitHub {
     owner = "cloudposse";
     repo = "atmos";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-kUCSa6Kw8wfGfMi3swqwt9mT0ZmniQVE/h5XWkjh+SM=";
+    hash = "sha256-2zqBe7r/4sJJnhYI7du/ZgOejWjykbstKMA6XBBZYk0=";
   };
 
-  vendorHash = "sha256-X8R0hRTDKvKmBWgV4ujVQrHIE935wG6sogQAzv2fdTg=";
+  vendorHash = "sha256-tBZ7FVtvHgCSrcp6FdXtwZfGYWDrIFrM4T3Drju4WG8=";
 
   env.CGO_ENABLED = 0; # Compiles a pure statically linked Go binary.
 
