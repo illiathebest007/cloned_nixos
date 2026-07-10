@@ -7,16 +7,16 @@
 
 buildNpmPackage rec {
   pname = "marp-cli";
-  version = "4.4.0";
+  version = "4.4.1";
 
   src = fetchFromGitHub {
     owner = "marp-team";
     repo = "marp-cli";
     rev = "v${version}";
-    hash = "sha256-DWXJ049pgrUFpacKObKURU8YrIl6Q4O4bXkzU35Dq00=";
+    hash = "sha256-N+NX6bC1QPuYAF4YTZPoO5rf5C0BGl3pno4vhoqu+4c=";
   };
 
-  npmDepsHash = "sha256-rIL5x6VLfT+mGqjE3yHQs1Dp0SZt7ZlhmC3dzSJXGRM=";
+  npmDepsHash = "sha256-z8QD50jHI3pbEIL38lqJoMvFOWtoHNYQoTvM6M7KJ6w=";
   npmPackFlags = [ "--ignore-scripts" ];
   makeCacheWritable = true;
 
