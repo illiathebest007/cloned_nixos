@@ -24,13 +24,13 @@
 }:
 buildDunePackage (finalAttrs: {
   pname = "ocamlformat-mlx-lib";
-  version = "0.28.1.2";
+  version = "0.29.0.0";
 
   src = fetchFromGitHub {
     owner = "ocaml-mlx";
     repo = "ocamlformat-mlx";
     tag = finalAttrs.version;
-    hash = "sha256-IxX8FD7v9evHFTCnTJBtnUMUUTWI34zIifpciuJCuhs=";
+    hash = "sha256-z+7xoFFMDZjmGAuvPBNiCsTvcbxTmQg7asozTdhUfk4=";
   };
 
   propagatedBuildInputs = [
