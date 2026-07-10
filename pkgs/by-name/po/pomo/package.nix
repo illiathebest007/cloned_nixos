@@ -10,6 +10,8 @@ buildGoModule (finalAttrs: {
   pname = "pomo";
   version = "1.2.1";
 
+  __structuredAttrs = true;
+
   src = fetchFromGitHub {
     owner = "Bahaaio";
     repo = "pomo";
