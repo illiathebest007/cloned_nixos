@@ -8,7 +8,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pdfium-binaries";
-  version = "7749";
+  version = "7920";
 
   src =
     let
@@ -27,17 +27,17 @@ stdenv.mkDerivation (finalAttrs: {
       hash =
         if withV8 then
           selectSystem {
-            x86_64-linux = "sha256-I3JTNnqXpDHwl+sOS/AlPj4znG2OFIqRxtJNhXD+w6I=";
-            aarch64-linux = "sha256-PBkwxcjsqeEElNC+V74h4P1e508IB/zXjGoQuwK6Krk=";
-            x86_64-darwin = "sha256-aumdSND6Lefr6GgmWBSX4pQhZj8jJIABi6VJSqKNin8=";
-            aarch64-darwin = "sha256-DpoPHGaFkjfOa3tXItYLeJpTLfRXOrjlN/+eyPEcgOQ=";
+            x86_64-linux = "sha256-QmCfjjy7L8U277R1kED0K8PKLdoTOIuVqmzuVuo17P8=";
+            aarch64-linux = "sha256-rhozWKxgvQV8FIx6g+VmTB5Kp60uYjNa0Jv0vYXUwg0=";
+            x86_64-darwin = "sha256-IHagwOBaEPcWOxqynOD/9UxCPjuadr+5l+SghKwCUc8=";
+            aarch64-darwin = "sha256-zefU2NMlaeVgUyCsPl36JwQTyQ58JYboM5SJ6UNZH+A=";
           }
         else
           selectSystem {
-            x86_64-linux = "sha256-0VaBPO4angdRqerquTjqizZWvGxrRP8k7DZXLw8Yqaw=";
-            aarch64-linux = "sha256-h7JJxmCg9GIaVMajNZb+AeClIeX8w9XWM2RYqGhPoUY=";
-            x86_64-darwin = "sha256-1Or4cuxvx13Z70kIj7Q1DM1hg/bW5SPAGEDEtnBU6YI=";
-            aarch64-darwin = "sha256-rJqrpCo+5bzqyUsRubGOsBZ8orV1dSuXfjADFJmxBOw=";
+            x86_64-linux = "sha256-7AjlqByUnfPtRNhLwEfUuL4n2WZBCFPFpQzKkYr5rM8=";
+            aarch64-linux = "sha256-euH9zpWYebwZb+dNalvEdFz88GfUV3MzLNEZC39SIiU=";
+            x86_64-darwin = "sha256-f4JgqQJ9ELLkF6Ge1yvT2dtkBydpOPIS7DXCv06v78c=";
+            aarch64-darwin = "sha256-1UrQMORGqJX7miQyeKcNCSQXv0JOMMrtbLK+t9gX9L4=";
           };
       stripRoot = false;
     };
