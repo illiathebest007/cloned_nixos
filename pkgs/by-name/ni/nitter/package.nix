@@ -10,13 +10,13 @@
 buildNimPackage (
   finalAttrs: prevAttrs: {
     pname = "nitter";
-    version = "0-unstable-2026-06-16";
+    version = "0-unstable-2026-07-01";
 
     src = fetchFromGitHub {
       owner = "zedeus";
       repo = "nitter";
-      rev = "35882ed88d422b1355b66a1ff8c1144bffdc7bdf";
-      hash = "sha256-U3FDhTZIcTDNKbSjrb0F9+Y5Q6GHLmGnmwXoZ5XfATc=";
+      rev = "7f7092fbf50858c1f70a7f9109bf535cadfc11b5";
+      hash = "sha256-20h0eDC3VnQ4+Gh7RUts6QnFXMGjHP+3F+2XW6up5ek=";
     };
 
     lockFile = ./lock.json;
