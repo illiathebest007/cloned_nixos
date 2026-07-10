@@ -30,7 +30,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "xtb";
   # No tagged release supports the tblite 0.6 / dftd4 4.2 API; the latest tag (6.7.1) targets
   # tblite 0.3. Track master, which builds against the current grimme-lab stack packaged in nixpkgs
-  version = "6.7.1-unstable-2026-05-16";
+  version = "bleed-unstable-2026-05-16";
   __structuredAttrs = true;
   strictDeps = true;
 
