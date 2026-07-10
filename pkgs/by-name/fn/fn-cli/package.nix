@@ -7,13 +7,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "fn";
-  version = "0.6.61";
+  version = "0.6.62";
 
   src = fetchFromGitHub {
     owner = "fnproject";
     repo = "cli";
     rev = finalAttrs.version;
-    hash = "sha256-uw4fH3PyuAnNEhrvw0dl2jJxP4jau3tVuAjzSgeu1Lw=";
+    hash = "sha256-zBB4U0JmrejBTv6l6v+7dOjYyfpUPLXDerMr+gCnXFU=";
   };
 
   vendorHash = null;
