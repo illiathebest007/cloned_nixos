@@ -19,11 +19,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "fldigi";
-  version = "4.2.11";
+  version = "4.2.12";
 
   src = fetchurl {
     url = "mirror://sourceforge/${finalAttrs.pname}/${finalAttrs.pname}-${finalAttrs.version}.tar.gz";
-    hash = "sha256-dis3D/6crnc6KgO1EtC3JC5+kEB8EdWrvS0xrmUBZk8=";
+    hash = "sha256-AovLHBAMt5DK02MkuAY8E1lOFgdD+TeDIM6rzxbbxEo=";
   };
 
   nativeBuildInputs = [ pkg-config ];
