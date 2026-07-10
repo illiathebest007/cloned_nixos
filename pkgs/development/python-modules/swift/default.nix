@@ -24,12 +24,12 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "swift";
-  version = "2.37.1";
+  version = "2.38.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-d5Jol5iCY8o+Ix+xrviufMLOh3T0UN2bVa+GrsA8D6k=";
+    hash = "sha256-p6x6TXETT7BiLxbOQN90OB1TY7Fpa29JWq15207CKis=";
   };
 
   nativeBuildInputs = [ installShellFiles ];
