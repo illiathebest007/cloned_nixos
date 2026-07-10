@@ -7,13 +7,13 @@
 
 let
   pname = "mendeley";
-  version = "2.145.0";
+  version = "2.146.1";
 
   executableName = "${pname}-reference-manager";
 
   src = fetchurl {
     url = "https://static.mendeley.com/bin/desktop/mendeley-reference-manager-${version}-x86_64.AppImage";
-    hash = "sha256-yuoNGAV6JuPfm5GagzD4R2ojBRpKo9aZ8K92jC63MQE=";
+    hash = "sha256-rIPAsT+zRVyPNItxSrT68m+1CLm448x/FWhavEaXj8U=";
   };
 
   appimageContents = appimageTools.extractType2 {
