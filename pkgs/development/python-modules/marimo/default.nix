@@ -32,13 +32,13 @@
 }:
 buildPythonPackage rec {
   pname = "marimo";
-  version = "0.23.11";
+  version = "0.23.13";
   pyproject = true;
 
   # The github archive does not include the static assets
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-8y/DCVqh5G07nPn2dymz4SHrkb//+3XzgOFEnYMoiHg=";
+    hash = "sha256-Et/9gAs/a+rhXg7jmDzD6KP7A8iofLDViXPlYACLo6o=";
   };
 
   build-system = [ uv-build ];
