@@ -8,16 +8,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "stackql";
-  version = "0.10.426";
+  version = "0.10.542";
 
   src = fetchFromGitHub {
     owner = "stackql";
     repo = "stackql";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-P/TvqCN2nM8j+41bc1bYCN4sYwkhPlNmsoNuYYNI2Mw=";
+    hash = "sha256-vBH+WCJXiMMs9uUygmsumD7yXuUBUq3r0N/x1tjY9vg=";
   };
 
-  vendorHash = "sha256-go1i5xFt3AE+K37+uZz9sjjsgD521fZ7/nPu26531Q8=";
+  vendorHash = "sha256-RcHsy06CfAXRwsn1QvecWjlGtAiDLZ/qXK73pXWPkgY=";
 
   ldflags = [
     "-s"
