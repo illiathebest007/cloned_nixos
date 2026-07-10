@@ -53,12 +53,12 @@ let
     };
   };
   unstable = {
-    version = "26.02.0-unstable-2026-04-29";
+    version = "26.02.0-unstable-2026-07-08";
     src = fetchFromGitHub {
       owner = "gpac";
       repo = "gpac";
-      rev = "525bf1af642c30af04e4df5345e6d798c0a4d8a1";
-      hash = "sha256-G/4gefsS2hUKo8VEt80YZOaGJSjrzXFrdHO/u33BiDw=";
+      rev = "e450362fba2f65893058dfeaf236c311eb8f015a";
+      hash = "sha256-rDK7CDjqxy1nEaA5cefEErVOxJXivvvNTgjw82Lmke4=";
     };
     updateScript = unstableGitUpdater {
       tagFormat = "v*";
