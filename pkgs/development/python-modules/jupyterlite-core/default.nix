@@ -14,7 +14,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "jupyterlite-core";
-  version = "0.8.0";
+  version = "0.8.1";
   pyproject = true;
   __structuredAttrs = true;
 
@@ -22,7 +22,7 @@ buildPythonPackage (finalAttrs: {
     owner = "jupyterlite";
     repo = "jupyterlite";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-LERWOeOvGdefbgQxbA8GAFZq1OD/Hhl2Q9hNVCS3Et4=";
+    hash = "sha256-kTjGxsz1Kdhi/GwTOkcpq9/fLRMBD+5i14UI10K4sNQ=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/py/jupyterlite-core";
