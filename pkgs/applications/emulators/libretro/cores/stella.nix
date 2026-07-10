@@ -5,13 +5,13 @@
 }:
 mkLibretroCore {
   core = "stella";
-  version = "0-unstable-2026-06-28";
+  version = "0-unstable-2026-07-06";
 
   src = fetchFromGitHub {
     owner = "stella-emu";
     repo = "stella";
-    rev = "62522a804dec6b5aa683fa5e37f5f6c48aefded1";
-    hash = "sha256-YALzsYJwZDtVkVx9yvkkEZ1AHxT4fAc+epoFDwStmSI=";
+    rev = "fb2cd0e0cbd4b60ed45e7485ac7f2fdbcf30e8ce";
+    hash = "sha256-C+N5ag4Up0Lpun14mCCxgrP4ICpDn+SlNJ31n9PVanE=";
   };
 
   makefile = "Makefile";
