@@ -7,6 +7,8 @@ buildGoModule rec {
   pname = "jprq";
   version = "2.4";
 
+  __structuredAttrs = true;
+
   src = fetchFromGitHub {
     owner = "azimjohn";
     repo = "jprq";
