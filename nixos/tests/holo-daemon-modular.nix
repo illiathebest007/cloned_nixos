@@ -12,7 +12,7 @@
           pkgs.holo-cli
         ];
         system.services.holo-daemon = {
-          imports = [ pkgs.holo-daemon.services.default ];
+          imports = [ ../modules/system/service/modular/holo-daemon/default/system.nix ];
         };
         users.users.holo = {
           isSystemUser = true;

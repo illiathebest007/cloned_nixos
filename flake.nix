@@ -261,6 +261,17 @@
         notDetected = ./nixos/modules/installer/scan/not-detected.nix;
 
         /**
+          Environment-specific variants of the [modular
+          services](https://nixos.org/manual/nixos/unstable/#modular-services),
+          keyed by `<pkg>.<service>.<environment>`.
+
+          Import the variant matching the target environment, e.g.
+
+              imports = [ nixpkgs.nixosModules.modularServices.ghostunnel.default.system ];
+        */
+        modularServices = import ./nixos/modules/system/service/modular;
+
+        /**
           Make the `nixpkgs.*` configuration read-only. Guarantees that `pkgs`
           is the way you initialize it.
 

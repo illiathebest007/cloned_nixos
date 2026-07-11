@@ -16,7 +16,7 @@
         # Normally the package services.default attribute combines this, but we
         # don't have that, because this is not a production service. Should it be?
         python-http-server = {
-          imports = [ ./python-http-server.nix ];
+          imports = [ ../../modules/system/service/modular/python-http-server/default/system.nix ];
           python-http-server.package = pkgs.python3;
         };
       in

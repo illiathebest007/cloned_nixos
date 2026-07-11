@@ -35,7 +35,7 @@
       };
 
       system.services.php-fpm = {
-        imports = [ php.services.default ];
+        imports = [ ../../modules/system/service/modular/php/default/system.nix ];
         php-fpm = {
           package = php;
           settings = {
