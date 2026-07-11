@@ -206,6 +206,7 @@ buildPythonPackage (finalAttrs: {
   ];
 
   passthru = {
+    inherit cudaPackages;
     gpuCheck = stdenv.mkDerivation {
       pname = "triton-pytest";
       inherit (triton) version src;
