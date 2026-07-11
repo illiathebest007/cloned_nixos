@@ -2,12 +2,16 @@
   lib,
   newScope,
   openscad,
-  buildOpenSCADPackage,
 }:
 
+let
+  openscadOrig = openscad;
+in
 lib.makeScope newScope (
   self:
   lib.recurseIntoAttrs {
-    inherit openscad buildOpenSCADPackage;
+    buildOpenSCADPackage = self.callPackage ../build-support/build-openscad-package { };
+    openscad = openscadOrig.override { openscadPackages = self; };
   }
 )
+

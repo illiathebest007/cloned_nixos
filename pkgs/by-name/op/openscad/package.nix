@@ -34,6 +34,7 @@
   openscad,
   runCommand,
   versionCheckHook,
+  openscadPackages ? null,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -223,8 +224,9 @@ stdenv.mkDerivation (finalAttrs: {
             mv cube-import.3mf $out
           '';
     };
-    withPackages = callPackage ./wrapper.nix {
-      openscad = finalAttrs.finalPackage;
-    };
+    withPackages = callPackage ./wrapper.nix (
+      { openscad = finalAttrs.finalPackage; }
+      // lib.optionalAttrs (openscadPackages != null) { inherit openscadPackages; }
+    );
   };
 })
