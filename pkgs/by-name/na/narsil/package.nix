@@ -13,13 +13,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "narsil";
-  version = "1.4.0-143-g086e3b6af";
+  version = "1.4.0-167-g299f1f903";
 
   src = fetchFromGitHub {
     owner = "NickMcConnell";
     repo = "NarSil";
     tag = finalAttrs.version;
-    hash = "sha256-/6SOftTmm0EWccyxRzBHkIAVqPz37Ga6kuJL03gMTqo=";
+    hash = "sha256-pblRldQj5FTArwWgDCxQ86HymFbf5ZWHcwNGoVtD78I=";
   };
 
   passthru.updateScript = nix-update-script { };
