@@ -35,6 +35,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   env.OPENSSL_NO_VENDOR = true;
 
+  postPatch = ''
+    # upstream hardcodes a Debian cross toolchain name that doesn't exist in the Nix sandbox
+    substituteInPlace .cargo/config.toml \
+      --replace-fail 'linker = "aarch64-linux-gnu-gcc"' ""
+  '';
+
   postInstall = ''
     installShellCompletion \
       $releaseDir/build/snouty-*/out/snouty.{bash,fish} \
