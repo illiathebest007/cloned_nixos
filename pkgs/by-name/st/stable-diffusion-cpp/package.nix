@@ -42,7 +42,7 @@ let
 in
 effectiveStdenv.mkDerivation (finalAttrs: {
   pname = "stable-diffusion-cpp";
-  version = "master-741-484baa4";
+  version = "master-773-1b04283";
 
   outputs = [
     "out"
@@ -52,8 +52,8 @@ effectiveStdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "leejet";
     repo = "stable-diffusion.cpp";
-    rev = "master-741-484baa4";
-    hash = "sha256-7NM3wGgqdFRCYUwIzoD7bA5yvV7n07gncheQFU7iNIs=";
+    rev = "master-773-1b04283";
+    hash = "sha256-L+KEEqrAdEaaWW9oMglQjxOEXKfWS+coBA6/R7mxLig=";
     fetchSubmodules = true;
   };
 
