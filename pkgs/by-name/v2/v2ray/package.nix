@@ -16,18 +16,18 @@
 
 buildGoModule (finalAttrs: {
   pname = "v2ray-core";
-  version = "5.49.0";
+  version = "5.52.0";
 
   src = fetchFromGitHub {
     owner = "v2fly";
     repo = "v2ray-core";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-a1q/QJpXt3XJZwSteOf3+cQ2W7+KmMfknv1qaByg4Hc=";
+    hash = "sha256-Q1MRQxOCLG5ACEbGHEczeoN66uLj/yLadhFl2p9ixKI=";
   };
 
   # `nix-update` doesn't support `vendorHash` yet.
   # https://github.com/Mic92/nix-update/pull/95
-  vendorHash = "sha256-A45fCy9Ytm/zVLQEn1QbUumBYZVG+jbmSFWkS/yAJn4=";
+  vendorHash = "sha256-S6/pmoXml5d3pLBRKzyLx/kpyHnPIqtuaJ8m3DnMVCQ=";
 
   ldflags = [
     "-s"
