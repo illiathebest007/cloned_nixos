@@ -93,6 +93,9 @@ let
 
         machine.wait_for_x()
 
+        with subtest("X11 layout is reported by localectl"):
+            machine.succeed("localectl status | grep -Fq 'X11 Layout: ${extraConfig.services.xserver.xkb.layout}'")
+
         for test_case_name, test_data in tests.items():
             for keymap_env_name, command in keymap_environments.items():
                 with subtest(f"{test_case_name} - {keymap_env_name}"):
