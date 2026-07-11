@@ -83,8 +83,7 @@ in
       system.fsPackages = [ pkgs.btrfs-progs ];
     })
 
-    (mkIf inInitrd {
-      boot.initrd.kernelModules = [ "btrfs" ];
+    (mkIf (inInitrd && config.boot.kernelPackages.kernel.kernelOlder "7.0") {
       boot.initrd.availableKernelModules = [
         "crc32c"
       ]
@@ -95,6 +94,10 @@ in
         "sha256" # Should be baked into our kernel, just to be sure
         "blake2b-256"
       ];
+    })
+
+    (mkIf inInitrd {
+      boot.initrd.kernelModules = [ "btrfs" ];
 
       boot.initrd.extraUtilsCommands = mkIf (!config.boot.initrd.systemd.enable) ''
         copy_bin_and_libs ${pkgs.btrfs-progs}/bin/btrfs
