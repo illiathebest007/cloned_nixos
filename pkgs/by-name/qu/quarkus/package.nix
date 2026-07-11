@@ -8,11 +8,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "quarkus-cli";
-  version = "3.37.1";
+  version = "3.37.2";
 
   src = fetchurl {
     url = "https://github.com/quarkusio/quarkus/releases/download/${finalAttrs.version}/quarkus-cli-${finalAttrs.version}.tar.gz";
-    hash = "sha256-onBKpybQaiEQwvI+/hliztu5QgmaE6/oMTMdG3alQ7E=";
+    hash = "sha256-uyeYFKh4kKO/P38Tw0wJkHlN4RwsYAhwk9W8iIomwcA=";
   };
 
   nativeBuildInputs = [ makeWrapper ];
