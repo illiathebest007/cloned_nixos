@@ -71,7 +71,10 @@ buildGoModule (finalAttrs: {
 
     installBin out/minikube
 
-    wrapProgram $out/bin/minikube --set MINIKUBE_WANTUPDATENOTIFICATION false
+    wrapProgram $out/bin/minikube \
+      --set MINIKUBE_WANTUPDATENOTIFICATION false \
+      ${lib.optionalString withQemu ''--prefix PATH : "${lib.makeBinPath [ qemu ]}"''}
+
     ln -sv $out/bin/minikube $out/bin/kubectl
 
     installShellCompletion --cmd minikube \
