@@ -15,20 +15,20 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "conventional-changelog-cli";
-  version = "7.2.1";
+  version = "8.1.0";
 
   src = fetchFromGitHub {
     owner = "conventional-changelog";
     repo = "conventional-changelog";
     tag = "conventional-changelog-v${finalAttrs.version}";
-    hash = "sha256-1unB4/naGc/V1Fjc7Arn4DjnGvyCdicNFOofdgpvRUI=";
+    hash = "sha256-oUPyz7aAjrFDGNy9AGW2O9SRXrEfLURRyJRqG1wlhms=";
   };
 
   pnpmDeps = fetchPnpmDeps {
     inherit (finalAttrs) pname version src;
     inherit pnpm;
     fetcherVersion = 3;
-    hash = "sha256-khAAFQeWUkALdkEdjW3tvCi5KiF9lN202yhLcj8ey1o=";
+    hash = "sha256-qL0eLcSQdlwx8Nh13gMcoM7Dif/VRGoJF1MxP/MzDcs=";
   };
 
   nativeBuildInputs = [
