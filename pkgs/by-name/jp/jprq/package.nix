@@ -29,5 +29,6 @@ buildGoModule rec {
     homepage = "https://jprq.io";
     license = lib.licenses.bsd3;
     maintainers = with lib.maintainers; [ mmkamron ];
+    mainProgram = "jprq";
   };
 }
