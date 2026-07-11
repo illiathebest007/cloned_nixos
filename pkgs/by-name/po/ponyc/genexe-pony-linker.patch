@@ -1,26 +1,284 @@
-From ac4b2a65f997f7f779b9c63dbe683ba10a26fc7f Mon Sep 17 00:00:00 2001
-From: Morgan Jones <me@numin.it>
-Date: Fri, 22 May 2026 23:58:29 -0700
-Subject: [PATCH] genexe: take PONY_LINKER into account
-
----
- src/libponyc/codegen/genexe.cc | 3 +++
- 1 file changed, 3 insertions(+)
-
 diff --git a/src/libponyc/codegen/genexe.cc b/src/libponyc/codegen/genexe.cc
-index 48f97578..5b9f36f1 100644
+index 826d69f0b..541defa99 100644
 --- a/src/libponyc/codegen/genexe.cc
 +++ b/src/libponyc/codegen/genexe.cc
-@@ -1448,6 +1448,9 @@ static bool link_exe(compile_t* c, ast_t* program,
- {
-   errors_t* errors = c->opt->check.errors;
+@@ -23,6 +23,8 @@ LLD_HAS_DRIVER(wasm)
+ #include "../../libponyrt/mem/pool.h"
+ #include "ponyassert.h"
+ #include <string.h>
++#include <stdlib.h>
++#include <stdio.h>
  
-+  if(c->opt->linker == NULL)
-+    c->opt->linker = getenv("PONY_LINKER");
+ #include <llvm/Support/raw_ostream.h>
+ #include <vector>
+@@ -38,6 +40,17 @@ LLD_HAS_DRIVER(wasm)
+ #  include <llvm/TargetParser/Triple.h>
+ #endif
+ 
++/*
++  PONY_NIX_LINK_LIBDIRS is a ':'-separated list of library directories (glibc,
++  libgcc, ...); PONY_NIX_DYNAMIC_LINKER is the absolute ELF interpreterpath.
++*/
++#ifndef PONY_NIX_LINK_LIBDIRS
++#  define PONY_NIX_LINK_LIBDIRS ""
++#endif
++#ifndef PONY_NIX_DYNAMIC_LINKER
++#  define PONY_NIX_DYNAMIC_LINKER ""
++#endif
 +
-   // Use embedded LLD for Linux, macOS, and Windows targets unless --linker
-   // escape hatch is specified. Sanitizer builds fall back to the system
-   // compiler driver for native compilation since sanitizer runtime libraries
--- 
-2.53.0
-
+ #if defined(PONY_SANITIZER)
+ // Generated at configure time (top-level CMakeLists.txt, PONY_SANITIZERS_ENABLED
+ // block): the sanitizer runtime link fragment captured from the compiler driver.
+@@ -952,6 +965,171 @@ static const char* resolve_sysroot(compile_t* c, const char* sys_triple,
+   return find_cross_toolchain_sysroot(c->opt, errors);
+ }
+ 
++/*
++  Append the ':'-separated absolute directories in `list` to `dirs`, interning
++  each into `strtab`. Used for the baked PONY_NIX_LINK_LIBDIRS default and the
++  PONY_LINK_LIBDIRS environment override.
++*/
++static void append_colon_dirs(const char* list, strtable_t* strtab,
++  std::vector<const char*>& dirs)
++{
++  if(list == NULL || list[0] == '\0')
++    return;
++
++  char buf[PATH_MAX];
++  size_t len = 0;
++  for(const char* p = list; ; p++)
++  {
++    if(*p == ':' || *p == '\0')
++    {
++      if(len > 0)
++      {
++        buf[len] = '\0';
++        dirs.push_back(stringtab(strtab, buf));
++        len = 0;
++      }
++      if(*p == '\0')
++        break;
++    }
++    else if(len < sizeof(buf) - 1)
++    {
++      buf[len++] = *p;
++    }
++  }
++}
++
++/*
++  Extract library directories from a whitespace-separated linker-flag string
++  such as NIX_LDFLAGS ("-L/dir -rpath /dir ..."), handling both the joined
++  -L<dir> form and the separated -rpath <dir> / -L <dir> forms.
++
++  This is how we find our libraries in /nix/store that other distros would
++  just find in /usr/lib et al, or custom directories injected by pkginfo
++
++  Previously we did this in the wrapper script, but now that we can no longer
++  escape to an external linker, we have to do it here.
++*/
++
++static void append_ldflags_dirs(const char* flags, strtable_t* strtab,
++  std::vector<const char*>& dirs)
++{
++  if(flags == NULL || flags[0] == '\0')
++    return;
++
++  // Tokenize on whitespace first, then interpret -L / -rpath tokens.
++  std::vector<const char*> toks;
++  char buf[PATH_MAX];
++  size_t len = 0;
++  for(const char* p = flags; ; p++)
++  {
++    if(*p == ' ' || *p == '\t' || *p == '\n' || *p == '\0')
++    {
++      if(len > 0)
++      {
++        buf[len] = '\0';
++        toks.push_back(stringtab(strtab, buf));
++        len = 0;
++      }
++      if(*p == '\0')
++        break;
++    }
++    else if(len < sizeof(buf) - 1)
++    {
++      buf[len++] = *p;
++    }
++  }
++
++  for(size_t i = 0; i < toks.size(); i++)
++  {
++    const char* t = toks[i];
++    if(strncmp(t, "-L", 2) == 0)
++    {
++      if(t[2] != '\0')
++        dirs.push_back(stringtab(strtab, t + 2));
++      else if(i + 1 < toks.size())
++        dirs.push_back(toks[++i]);
++    }
++    else if(strcmp(t, "-rpath") == 0 || strcmp(t, "-rpath-link") == 0)
++    {
++      if(i + 1 < toks.size())
++        dirs.push_back(toks[++i]);
++    }
++  }
++}
++
++static bool read_nix_support_file(const char* nix_cc, const char* name,
++  char* out, size_t outsz)
++{
++  char path[PATH_MAX];
++  snprintf(path, sizeof(path), "%s/nix-support/%s", nix_cc, name);
++
++  FILE* f = fopen(path, "rb");
++  if(f == NULL)
++    return false;
++
++  size_t n = fread(out, 1, outsz - 1, f);
++  fclose(f);
++  out[n] = '\0';
++
++  while(n > 0 && (out[n - 1] == '\n' || out[n - 1] == '\r' ||
++    out[n - 1] == ' ' || out[n - 1] == '\t'))
++    out[--n] = '\0';
++
++  return n > 0;
++}
++
++static void append_nix_cc_libdirs(strtable_t* strtab,
++  std::vector<const char*>& dirs)
++{
++  const char* nix_cc = getenv("NIX_CC");
++  if(nix_cc == NULL || nix_cc[0] == '\0')
++    return;
++
++  char buf[PATH_MAX];
++  if(read_nix_support_file(nix_cc, "orig-libc", buf, sizeof(buf)))
++  {
++    char libdir[PATH_MAX];
++    snprintf(libdir, sizeof(libdir), "%s/lib", buf);
++    dirs.push_back(stringtab(strtab, libdir));
++  }
++
++  if(read_nix_support_file(nix_cc, "cc-ldflags", buf, sizeof(buf)))
++    append_ldflags_dirs(buf, strtab, dirs);
++}
++
++/*
++
++  Collect all the library paths from the nix environmental variables:
++    * PONY_NIX_LIBS
++    * PONY_LINK_LIBDIRS
++    * NIX_LDFLAGS
++    * NIX_LDFLAGS_BEFORE
++*/
++static void collect_env_libdirs(strtable_t* strtab,
++  std::vector<const char*>& dirs)
++{
++  append_colon_dirs(PONY_NIX_LINK_LIBDIRS, strtab, dirs);
++  append_colon_dirs(getenv("PONY_LINK_LIBDIRS"), strtab, dirs);
++  append_ldflags_dirs(getenv("NIX_LDFLAGS"), strtab, dirs);
++  append_ldflags_dirs(getenv("NIX_LDFLAGS_BEFORE"), strtab, dirs);
++  append_nix_cc_libdirs(strtab, dirs);
++}
++
++static bool dir_has_arch_libc_crt(const char* dir, uint16_t target_machine)
++{
++  static const char* sentinels[] = { "crt1.o", "crt0.o" };
++  char buf[PATH_MAX];
++
++  for(size_t j = 0; j < sizeof(sentinels) / sizeof(sentinels[0]); j++)
++  {
++    snprintf(buf, sizeof(buf), "%s/%s", dir, sentinels[j]);
++    if(file_exists(buf) && elf_matches_target(buf, target_machine))
++      return true;
++  }
++
++  return false;
++}
++
+ static bool link_exe_lld_elf(compile_t* c, ast_t* program,
+   const char* file_o)
+ {
+@@ -965,6 +1143,9 @@ static bool link_exe_lld_elf(compile_t* c, ast_t* program,
+ 
+   program_lib_build_args_embedded(program, c->opt);
+ 
++  std::vector<const char*> env_libdirs;
++  collect_env_libdirs(c->opt->strtab, env_libdirs);
++
+   const char* sys_triple = system_triple(c->opt);
+   bool is_freebsd = target_is_freebsd(c->opt->triple);
+   bool is_dragonfly = target_is_dragonfly(c->opt->triple);
+@@ -996,7 +1177,22 @@ static bool link_exe_lld_elf(compile_t* c, ast_t* program,
+     return false;
+   }
+ 
+-  const char* dynlinker = dynamic_linker_path(c);
++/*
++  Override the dynamic linker with the nix one
++*/
++  const char* dynlinker = getenv("PONY_DYNAMIC_LINKER");
++  if(dynlinker == NULL || dynlinker[0] == '\0')
++    dynlinker = PONY_NIX_DYNAMIC_LINKER;
++  if(dynlinker[0] == '\0')
++  {
++    const char* nix_cc = getenv("NIX_CC");
++    char buf[PATH_MAX];
++    if(nix_cc != NULL && nix_cc[0] != '\0' &&
++      read_nix_support_file(nix_cc, "dynamic-linker", buf, sizeof(buf)))
++      dynlinker = stringtab(c->opt->strtab, buf);
++  }
++  if(dynlinker[0] == '\0')
++    dynlinker = dynamic_linker_path(c);
+   if(!c->opt->staticbin && dynlinker == NULL)
+   {
+     errorf(errors, NULL,
+@@ -1009,10 +1205,23 @@ static bool link_exe_lld_elf(compile_t* c, ast_t* program,
+   const char* libc_crt_dir = find_libc_crt_dir(sysroot, sys_triple,
+     target_machine, c->opt->strtab);
+   if(libc_crt_dir == NULL)
++  {
++    for(size_t i = 0; i < env_libdirs.size(); i++)
++    {
++      if(dir_has_arch_libc_crt(env_libdirs[i], target_machine))
++      {
++        libc_crt_dir = env_libdirs[i];
++        break;
++      }
++    }
++  }
++  if(libc_crt_dir == NULL)
+   {
+     errorf(errors, NULL,
+       "could not find a libc crt startup object (crt1.o or crt0.o) "
+-      "matching target architecture '%s' in sysroot '%s'",
++      "matching target architecture '%s' in sysroot '%s'\n"
++      "  On NixOS systems, set PONY_LINK_LIBDIRS to the directory holding "
++      "the libc startup objects (crt1.o/Scrt1.o/crti.o/crtn.o).",
+       c->opt->triple, sysroot);
+     return false;
+   }
+@@ -1305,6 +1514,21 @@ static bool link_exe_lld_elf(compile_t* c, ast_t* program,
+     }
+   }
+ 
++/*
++  Add /nix/store lib directories to the embedded linker args
++*/
++  for(size_t i = 0; i < env_libdirs.size(); i++)
++  {
++    snprintf(buf, sizeof(buf), "-L%s", env_libdirs[i]);
++    args.push_back(stringtab(c->opt->strtab, buf));
++
++    if(!c->opt->staticbin)
++    {
++      args.push_back("-rpath");
++      args.push_back(env_libdirs[i]);
++    }
++  }
++
+   // Standard system library fallback paths. The paths above cover
+   // distro-specific locations (libc_crt_dir, gcc_lib_dir, etc.) but miss
+   // common install locations like /usr/local/lib (where libraries built
