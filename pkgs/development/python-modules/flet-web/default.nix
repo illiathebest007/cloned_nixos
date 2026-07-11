@@ -4,7 +4,7 @@
   flet-client-flutter,
 
   # build-system
-  poetry-core,
+  setuptools,
 
   flet,
   fastapi,
@@ -19,13 +19,20 @@ buildPythonPackage rec {
 
   sourceRoot = "${src.name}/sdk/python/packages/flet-web";
 
-  build-system = [ poetry-core ];
+  build-system = [ setuptools ];
 
+  # Upstream requires uvicorn[standard] (websockets, httptools, …).
   dependencies = [
     flet
     fastapi
     uvicorn
-  ];
+  ]
+  ++ uvicorn.optional-dependencies.standard;
+
+  postPatch = ''
+    substituteInPlace src/flet_web/version.py \
+      --replace-fail 'version = ""' 'version = "${version}"'
+  '';
 
   pythonImportsCheck = [ "flet_web" ];
 

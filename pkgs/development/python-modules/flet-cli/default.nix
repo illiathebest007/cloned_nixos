@@ -4,13 +4,16 @@
   flet-client-flutter,
 
   # build-system
-  poetry-core,
+  setuptools,
 
+  binaryornot,
+  chardet,
+  cookiecutter,
   flet,
   flet-desktop,
   flet-web,
+  packaging,
   qrcode,
-  toml,
   watchdog,
 }:
 
@@ -21,21 +24,31 @@ buildPythonPackage rec {
 
   sourceRoot = "${src.name}/sdk/python/packages/flet-cli";
 
-  build-system = [ poetry-core ];
+  build-system = [ setuptools ];
 
   dependencies = [
+    binaryornot
+    chardet
+    cookiecutter
     flet
     flet-desktop
     flet-web
+    packaging
     qrcode
-    toml
     watchdog
   ];
 
   pythonRelaxDeps = [
+    "binaryornot"
+    "chardet"
     "qrcode"
     "watchdog"
   ];
+
+  postPatch = ''
+    substituteInPlace src/flet_cli/version.py \
+      --replace-fail 'version = ""' 'version = "${version}"'
+  '';
 
   makeWrapperArgs = [
     "--prefix"
