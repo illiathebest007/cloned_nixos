@@ -47,6 +47,7 @@ let
         name,
         version,
         sha256,
+        spdx ? "",
         depends ? [ ],
         doCheck ? true,
         requireX ? false,
@@ -70,6 +71,7 @@ let
         meta.hydraPlatforms = hydraPlatforms;
         meta.broken = broken;
         meta.maintainers = maintainers;
+        meta.license = lib.meta.getLicenseFromSpdxId (toString spdx);
       }
     );
 
