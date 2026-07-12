@@ -13,14 +13,11 @@ fi
 
 update-source-version github-copilot-cli $latestVersion || true
 
-for system in \
-  x86_64-linux \
-  aarch64-linux \
-  x86_64-darwin \
-  aarch64-darwin; do
+declare -a systems=(x86_64-linux aarch64-linux x86_64-darwin aarch64-darwin)
+for system in "${systems[@]}"; do
   tmp=$(mktemp -d)
-  curl -fsSL -o $tmp/github-copilot-cli $(nix-instantiate --eval -E "with import ./. {}; github-copilot-cli.src.url" --system "$system" | tr -d '"')
-  hash=$(nix --extra-experimental-features nix-command hash file $tmp/github-copilot-cli)
-  update-source-version github-copilot-cli $latestVersion $hash --system=$system --ignore-same-version
-  rm -rf $tmp
+  curl -fsSL -o "$tmp"/github-copilot-cli "$(nix-instantiate --eval -E "with import ./. {}; github-copilot-cli.src.url" --system "$system" | tr -d '"')"
+  hash=$(nix --extra-experimental-features nix-command hash file "$tmp"/github-copilot-cli)
+  update-source-version github-copilot-cli "$latestVersion" "$hash" --system="$system" --ignore-same-version
+  rm -rf "$tmp"
 done
