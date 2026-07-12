@@ -2003,8 +2003,8 @@ let
         mktplcRef = {
           publisher = "github";
           name = "vscode-pull-request-github";
-          version = "0.138.0";
-          hash = "sha256-tOqBBgA6HxBc5TT4/A3OWKxDvaoqw8zXCtMa+K3Ku1E=";
+          version = "0.156.0";
+          hash = "sha256-Go9yiqCPZoJkHgHAaH42mawnZOCVlqMp5I+NG68RrPE=";
         };
         meta = {
           license = lib.licenses.mit;
