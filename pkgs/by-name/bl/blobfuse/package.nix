@@ -9,19 +9,19 @@
 }:
 
 let
-  version = "2.5.3";
+  version = "2.5.4";
   src = fetchFromGitHub {
     owner = "Azure";
     repo = "azure-storage-fuse";
     rev = "blobfuse2-${version}";
-    sha256 = "sha256-PgpXlyFo+rE32wZfjx7h11YmNka4q/6Jbr03CsW0pZc=";
+    sha256 = "sha256-hHWt2oU6V96uBRVGMVOlYq2u0CRODNTzPoRwLX6+ees=";
   };
 in
 buildGoModule {
   pname = "blobfuse";
   inherit version src;
 
-  vendorHash = "sha256-I2/0BzT9KiMBpzReSll0dKY0uzULRx49fcVGD/z4BPQ=";
+  vendorHash = "sha256-5QVCVtSJDkqP7YZITy4XzCrjkBy0ZxKGPmmf0YUofq8=";
 
   buildInputs = [ fuse3 ];
 
