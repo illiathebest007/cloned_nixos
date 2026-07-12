@@ -1,31 +1,33 @@
 {
   lib,
-  stdenv,
+  stdenvNoCC,
   fetchFromGitHub,
   makeWrapper,
   nodejs,
   yarn-berry_4,
 }:
-
 let
   yarn-berry = yarn-berry_4;
 in
-stdenv.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "napi-rs-cli";
-  version = "3.5.1";
+  version = "3.7.2";
+
+  __structuredAttrs = true;
+  strictDeps = true;
+
+  missingHashes = ./missing-hashes.json;
 
   src = fetchFromGitHub {
     owner = "napi-rs";
     repo = "napi-rs";
     tag = "@napi-rs/cli@${finalAttrs.version}";
-    hash = "sha256-q8vHmnx5EAdI8FZi4z/2agHjPR5uuRaElDEnTRtlCqc=";
+    hash = "sha256-nsX1GzaQGLaJWplTVMSJf7UnZkeBLpZRpmPtRG9WdM4=";
   };
-
-  missingHashes = ./missing-hashes.json;
 
   yarnOfflineCache = yarn-berry.fetchYarnBerryDeps {
     inherit (finalAttrs) src missingHashes;
-    hash = "sha256-as3rxkbj4MHIUiuq/Z/RzzaRWS3Uo5UdVYK52oq/14c=";
+    hash = "sha256-Twfq/At50GnrbCf0Jf89VDAwcXuT6ziZ7hfvPn1wPnc=";
   };
 
   nativeBuildInputs = [
@@ -34,9 +36,6 @@ stdenv.mkDerivation (finalAttrs: {
     yarn-berry
     yarn-berry.yarnBerryConfigHook
   ];
-
-  # Don't run native module build scripts - the CLI doesn't need them
-  env.YARN_ENABLE_SCRIPTS = "0";
 
   buildPhase = ''
     runHook preBuild
@@ -64,13 +63,21 @@ stdenv.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
+  env = {
+    # Don't run native module build scripts - the CLI doesn't need them
+    YARN_ENABLE_SCRIPTS = "0";
+  };
+
   meta = {
     description = "CLI tools for napi-rs";
     mainProgram = "napi";
     homepage = "https://napi.rs";
     changelog = "https://napi.rs/changelog/napi-cli";
     license = lib.licenses.mit;
-    maintainers = with lib.maintainers; [ winter ];
+    maintainers = with lib.maintainers; [
+      winter
+      naxdy
+    ];
     inherit (nodejs.meta) platforms;
   };
 })
