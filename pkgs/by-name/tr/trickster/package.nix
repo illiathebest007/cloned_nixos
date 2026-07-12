@@ -8,17 +8,17 @@
 
 buildGoModule rec {
   pname = "trickster";
-  version = "1.1.5";
+  version = "2.0.4";
   rev = "4595bd6a1ae1165ef497251ad85c646dadc8a925";
 
   src = fetchFromGitHub {
     owner = "trickstercache";
     repo = "trickster";
     rev = "v${version}";
-    sha256 = "sha256-BRD8IF3s9RaDorVtXRvbKLVVVXWiEQTQyKBR9jFo1eM=";
+    sha256 = "sha256-R1IE2wnS30hcDS7B7evZ/RQsiKs27Z80RmY3zof/ZKs=";
   };
 
-  vendorHash = null;
+  vendorHash = "sha256-HbI4Odf22Vu8BhIvBpkDMyaEbKfY9DNSdX1Zdx7d0gc=";
 
   subPackages = [ "cmd/trickster" ];
 
