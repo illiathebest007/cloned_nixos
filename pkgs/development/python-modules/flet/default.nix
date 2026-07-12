@@ -7,25 +7,14 @@
   setuptools,
 
   # dependencies
-  fastapi,
   httpx,
   msgpack,
   oauthlib,
-  packaging,
-  qrcode,
   repath,
-  cookiecutter,
-  uvicorn,
-  watchdog,
-  websocket-client,
-  websockets,
 
   # tests
-  numpy,
-  pillow,
   pytest-asyncio,
   pytestCheckHook,
-  scikit-image,
 }:
 
 buildPythonPackage rec {
@@ -37,56 +26,44 @@ buildPythonPackage rec {
 
   build-system = [ setuptools ];
 
-  makeWrapperArgs = [
-    "--prefix"
-    "PYTHONPATH"
-    ":"
-    "$PYTHONPATH"
-  ];
-
-  _flet_version = ''
-    flet_version = "${version}"
-    def update_version():
-      pass
-  '';
-  _flet_utils_pip = ''
-    def install_flet_package(name: str):
-      pass
-  '';
-
-  postPatch = ''
-     # nerf out nagging about pip
-    echo "$_flet_version" > src/flet/version.py
-    echo "$_flet_utils_pip" >> src/flet/utils/pip.py
-  '';
-
   dependencies = [
-    cookiecutter
-    fastapi
     httpx
     msgpack
     oauthlib
-    packaging
-    qrcode
     repath
-    uvicorn
-    watchdog
-    websocket-client
-    websockets
   ];
 
+  postPatch = ''
+        # Pin versions set by CI for release builds.
+        substituteInPlace src/flet/version.py \
+          --replace-fail 'flet_version = ""' 'flet_version = "${version}"' \
+          --replace-fail 'flutter_version = ""' 'flutter_version = "3.41.7"'
+
+        # Do not attempt pip/uv installs of companion packages under Nix.
+        cat >> src/flet/utils/pip.py <<'PIP'
+
+    def install_flet_package(name: str):
+        import warnings
+
+        warnings.warn(
+            f'install_flet_package({name!r}) is disabled in the nixpkgs build; '
+            f'install python3Packages."{name}" instead',
+            stacklevel=2,
+        )
+    PIP
+  '';
+
   nativeCheckInputs = [
-    numpy
-    pillow
     pytest-asyncio
     pytestCheckHook
-    scikit-image
   ];
+
+  # Unit tests only; integration_tests need the full monorepo + examples tree.
+  enabledTestPaths = [ "tests" ];
 
   pythonImportsCheck = [ "flet" ];
 
   meta = {
-    broken = true;
     description = "Framework that enables you to easily build realtime web, mobile, and desktop apps in Python";
     homepage = "https://flet.dev/";
     changelog = "https://github.com/flet-dev/flet/releases/tag/v${version}";
