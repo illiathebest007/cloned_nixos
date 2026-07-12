@@ -2024,10 +2024,10 @@
   };
 
   pkl = {
-    version = "0.20.0-unstable-2026-03-27";
+    version = "0.21.0-unstable-2026-07-09";
     url = "github:apple/tree-sitter-pkl";
-    rev = "f5beed1da8e5fc856a1a11e29a929d0b7cdcfe3c";
-    hash = "sha256-q0K+q8GEOiwbgFjA/jiY/Hg6kPlgqMUvH8g+GdEDU3I=";
+    rev = "7b0355b9689dda5d9c34d4d2e8f25b4ef73f74dc";
+    hash = "sha256-VgViowbF5fNRE7XKspztifpBPEJ1jh6oeSZGKd1gGDQ=";
     meta = {
       license = lib.licenses.asl20;
       maintainers = with lib.maintainers; [
