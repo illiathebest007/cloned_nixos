@@ -14,13 +14,13 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pylsp-mypy";
-  version = "0.7.0";
+  version = "0.7.3";
   pyproject = true;
 
   src = fetchPypi {
     pname = "pylsp_mypy";
     inherit (finalAttrs) version;
-    hash = "sha256-6U9THUzlIyIsKvdHGr45bP60zDxLGB1URi+21VPh4LM=";
+    hash = "sha256-en0xF+oDYcri7QBhQZXTb0wVegYRbIeSRJ4Z9XMZ3b8=";
   };
 
   build-system = [ setuptools ];
