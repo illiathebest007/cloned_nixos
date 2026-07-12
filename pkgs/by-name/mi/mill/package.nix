@@ -26,16 +26,16 @@ let
 in
 stdenvNoCC.mkDerivation rec {
   pname = "mill";
-  version = "1.1.2";
+  version = "1.2.0-RC1-42-dc1f60";
 
   src = fetchurl {
     url = "https://repo1.maven.org/maven2/com/lihaoyi/mill-dist-${suffix}/${version}/mill-dist-${suffix}-${version}.exe";
     sha256 =
       {
-        aarch64-darwin = "sha256-UiooqMbxceUepk4uJV8ZSL1o4VLeTZgWs3URQFXFmQs=";
-        x86_64-darwin = "sha256-EvIH0GHrdFtE5m6WqHAu7XDJn/8rElpmSxLrdCx5CKY=";
-        aarch64-linux = "sha256-Az/NCaFVrKANJvgIHx9QlW/fPyFVc4XiJ6BZr4ahfxk=";
-        x86_64-linux = "sha256-YhygFs8+ffOgoOSpggrYQ+xS19q8koYbN9UnozlLTPY=";
+        aarch64-darwin = "sha256-BFRNzz/R+fFyRc1/mqxsn3qGyKf+Rzaa8N+0L150kwE=";
+        x86_64-darwin = "sha256-tCE5L5zEo50yZ7trVZemJI3IGzMS1YPTJsB8i/nvqAk=";
+        aarch64-linux = "sha256-bKzYM1+LTTUkQp1RtNEakJ3KuZEAx7x7lg3dXkvpxeI=";
+        x86_64-linux = "sha256-UddItBiDjzikUSOnx5zcthg9G45zogDDMqeBBhjPfww=";
       }
       .${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");
   };
