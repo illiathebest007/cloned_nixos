@@ -7,11 +7,15 @@
 }:
 let
   pname = "capacities";
-  version = "1.65.13";
+  version = "1.66.7";
+  url = "https://2vks4.upcloudobjects.com/capacities-desktop-app/Capacities-1.66.7.AppImage";
 
   src = fetchurl {
-    url = "https://web.archive.org/web/20260518194627/https://2vks4.upcloudobjects.com/capacities-desktop-app/Capacities-1.65.13.AppImage";
-    hash = "sha256-ATiX1h9hXmKMFtY6OEyZEoJ/SxJGgbj5/QZwFF1sfFQ=";
+    urls = [
+      url
+      "https://web.archive.org/web/20260518194627/${url}"
+    ];
+    hash = "sha256-nqLFQfGE/iekl7CRpVNSJym3tdxRsQkY+0Vsk1Eps+g=";
   };
 
   appimageContents = appimageTools.extractType2 {
@@ -46,12 +50,12 @@ appimageTools.wrapType2 {
     fi
 
     # Check for required icon file
-    if [ ! -f ${appimageContents}/capacities.png ]; then
+    if [ ! -f ${appimageContents}/capacities.svg ]; then
       echo "Error: Missing icon file in ${appimageContents}"
       exit 1
     else
       # Resize and install the icon
-      ${lib.getExe imagemagick} ${appimageContents}/capacities.png -resize 512x512 capacities_512.png
+      ${lib.getExe imagemagick} ${appimageContents}/capacities.svg -resize 512x512 capacities_512.png
       install -m 444 -D capacities_512.png $out/share/icons/hicolor/512x512/apps/capacities.png
     fi
   '';
