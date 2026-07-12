@@ -313,8 +313,6 @@ with pkgs;
 
   buildLakePackage = callPackage ../build-support/lake { };
 
-  buildOpenSCADPackage = callPackage ../build-support/build-openscad-package { };
-
   cameractrls-gtk4 = cameractrls.override { withGtk = 4; };
 
   cameractrls-gtk3 = cameractrls.override { withGtk = 3; };
