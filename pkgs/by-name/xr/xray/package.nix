@@ -13,16 +13,16 @@
 
 buildGo126Module (finalAttrs: {
   pname = "xray";
-  version = "26.3.27";
+  version = "26.7.11";
 
   src = fetchFromGitHub {
     owner = "XTLS";
     repo = "Xray-core";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-tSSoaIKHgLf9ry6p0Y+BM1Nx8X+40BDDfJJYkABUoEc=";
+    hash = "sha256-/7vTYVWBJIbw/CaqeHp6shur2cNKHnDzPTVXB4tlVPY=";
   };
 
-  vendorHash = "sha256-kwvck6Eo/e6qgb1ENznhwZ/GPX75ssLUvR2u8Qm3UIM=";
+  vendorHash = "sha256-Bq9TZ3MSxPrDfs5wfgIHJ4amEhSagHy47/Ldyjs58W8=";
 
   nativeBuildInputs = [ makeWrapper ];
 
