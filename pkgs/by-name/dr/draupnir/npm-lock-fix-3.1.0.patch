@@ -1,0 +1,36 @@
+From 4e63164046153c656050c6d0a325c79f1492153a Mon Sep 17 00:00:00 2001
+From: Catalan Lover <48515417+FSG-Cat@users.noreply.github.com>
+Date: Sat, 23 May 2026 20:31:19 +0200
+Subject: [PATCH] Resolve conflict between overrides and lockfile. (#1154)
+
+Fixes running NPM CI against the repo in some circumstances
+---
+ package-lock.json | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index 48b0b178..23e1c7d5 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -4647,9 +4647,9 @@
+       ]
+     },
+     "node_modules/@vector-im/matrix-bot-sdk": {
+-      "version": "0.8.0-element.2",
+-      "resolved": "https://registry.npmjs.org/@vector-im/matrix-bot-sdk/-/matrix-bot-sdk-0.8.0-element.2.tgz",
+-      "integrity": "sha512-Qasxj5w2a5jkEOz7fPcO+6nQkO7/TE3/XNZPxVnAo5rNrqAIsItXAwJU8vmrW2QRKWsCcDhT4ONgWOWz5e20MA==",
++      "version": "0.8.0-element.3",
++      "resolved": "https://registry.npmjs.org/@vector-im/matrix-bot-sdk/-/matrix-bot-sdk-0.8.0-element.3.tgz",
++      "integrity": "sha512-2FFo/Kz2vTnOZDv59Q0s803LHf7KzuQ2EwOYYAtO0zUKJ8pV5CPsVC/IHyFb+Fsxl3R9XWFiX529yhslb4v9cQ==",
+       "license": "MIT",
+       "dependencies": {
+         "@matrix-org/matrix-sdk-crypto-nodejs": "0.4.0",
+@@ -10584,7 +10584,7 @@
+       "dependencies": {
+         "@alloc/quick-lru": "^5.2.0",
+         "@types/nedb": "^1.8.16",
+-        "@vector-im/matrix-bot-sdk": "0.8.0-element.2",
++        "@vector-im/matrix-bot-sdk": "0.8.0-element.3",
+         "chalk": "^4.1.0",
+         "express": "^4.18.2",
+         "express-rate-limit": "^7.1.5",
