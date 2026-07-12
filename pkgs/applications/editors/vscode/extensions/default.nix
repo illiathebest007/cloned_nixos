@@ -3454,8 +3454,8 @@ let
         mktplcRef = {
           name = "remote-containers";
           publisher = "ms-vscode-remote";
-          version = "0.459.1";
-          hash = "sha256-e5azL+9hluC/YyWb9uQxrr9p/9K2cYcUhalc9nZlOEg=";
+          version = "0.463.0";
+          hash = "sha256-JAxdpWsSdIQT4eXtNwWsy0gORYKawvZ0rmjs3ssTGzU=";
         };
         meta = {
           description = "Open any folder or repository inside a Docker container";
