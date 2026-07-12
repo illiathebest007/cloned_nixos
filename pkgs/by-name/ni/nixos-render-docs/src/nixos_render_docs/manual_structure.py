@@ -13,8 +13,9 @@ from .utils import Freezeable
 # FragmentType is used to restrict structural include blocks.
 FragmentType = Literal['preface', 'part', 'chapter', 'section', 'appendix']
 
-# in the TOC all fragments are allowed, plus the all-encompassing book.
-TocEntryType = Literal['book', 'preface', 'part', 'chapter', 'section', 'appendix', 'example', 'figure']
+# in the TOC all fragments are allowed, plus the all-encompassing book
+# plus generic 'content' kind from --experimental-config.
+TocEntryType = Literal['book', 'preface', 'part', 'chapter', 'section', 'appendix', 'example', 'figure', 'content']
 
 def is_include(token: Token) -> bool:
     return token.type == "fence" and token.info.startswith("{=include=} ")
@@ -145,6 +146,10 @@ class TocEntry(Freezeable):
     next: TocEntry | None = None
     children: list[TocEntry] = dc.field(default_factory=list)
     starts_new_chunk: bool = False
+    # a sidebar-only grouping node's 'open' handle: None for real entries (they open by
+    # target.id), "" for an id-less group (never opens), or the group's explicit id.
+    # never a body anchor -- distinct from target.id, which is where the link points.
+    open_id: str | None = None
 
     @property
     def root(self) -> TocEntry:
@@ -193,9 +198,25 @@ class TocEntry(Freezeable):
                 fragment_type_str = token.type[9:].removesuffix('s')
                 assert fragment_type_str in get_args(TocEntryType)
                 fragment_type = cast(TocEntryType, fragment_type_str)
-                for fragment, _path in included:
-                    subentries = cls._collect_entries(xrefs, fragment, fragment_type)
-                    entries[-1][1].children.append(subentries)
+                if (nav_label := token.meta.get('nav-label')) is not None:
+                    # a --experimental-config grouping node: no page of its own, so it
+                    # contributes nothing to the body. build a sidebar-only entry whose
+                    # children are the grouped fragments and whose link points at the
+                    # first descendant page (no anchor of its own, hence no duplicate id).
+                    children = [cls._collect_entries(xrefs, fragment, fragment_type)
+                                for fragment, _path in included]
+                    first = children[0].target
+                    group = TocEntry(
+                        fragment_type,
+                        dc.replace(first, title_html=nav_label, toc_html=nav_label, title=nav_label),
+                        children=children,
+                        open_id=token.meta.get('nav-id', ''))
+                    entries.append(('h1', group))
+                    token.meta['TocEntry'] = group
+                else:
+                    for fragment, _path in included:
+                        subentries = cls._collect_entries(xrefs, fragment, fragment_type)
+                        entries[-1][1].children.append(subentries)
             elif token.type == 'heading_open' and (id := cast(str, token.attrs.get('id', ''))):
                 while len(entries) > 1 and entries[-1][0] >= token.tag:
                     entries[-2][1].children.append(entries.pop()[1])
