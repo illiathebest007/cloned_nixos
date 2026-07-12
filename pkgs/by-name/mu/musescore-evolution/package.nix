@@ -113,6 +113,13 @@ stdenv.mkDerivation (finalAttrs: {
     # Disable Qt bundling logic in the source CMakeLists.
     sed -i '/QT_INSTALL_PREFIX/d' main/CMakeLists.txt
     sed -i '/QtWebEngineProcess/d' main/CMakeLists.txt
+  ''
+  + lib.optionalString stdenv.hostPlatform.isDarwin ''
+
+    # Fix build with C++11 (std::clamp is C++17)
+    substituteInPlace importexport/musicxml/importmxmlpass2.cpp \
+      --replace-fail 'std::clamp(int(round(_e.attributes().value("dynamics").toDouble() * 0.9)), 1, 127)' \
+                     'std::max(1, std::min(127, int(round(_e.attributes().value("dynamics").toDouble() * 0.9))))'
   '';
 
   # Patch the generated install script to drop Qt resource / QtWebEngine installs.
