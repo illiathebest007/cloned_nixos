@@ -130,6 +130,9 @@ in
         Restart = "on-failure";
         RestartSec = 3;
 
+        CacheDirectory = "llama-cpp";
+        Environment = [ "LLAMA_CACHE=/var/cache/llama-cpp" ];
+
         # for GPU acceleration
         PrivateDevices = false;
 
