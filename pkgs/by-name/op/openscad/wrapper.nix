@@ -14,16 +14,7 @@ assert lib.assertMsg (lib.isFunction f)
 
 let
   selectedPackages = f openscadPackages;
-
-  validOutputs = map (p: p.outPath or "") (builtins.attrValues openscadPackages);
-
-  invalidPackages = lib.filter (
-    pkg: !(builtins.elem (pkg.outPath or "") validOutputs)
-  ) selectedPackages;
-
 in
-assert lib.assertMsg (builtins.length invalidPackages == 0)
-  "openscad.withPackages: One or more packages were not selected from the provided package set (did you forget the .ps prefix?).";
 
 symlinkJoin {
   name = "${openscad.pname}-with-packages-${openscad.version}";
