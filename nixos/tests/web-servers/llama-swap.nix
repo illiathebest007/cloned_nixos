@@ -27,6 +27,13 @@ let
   # check if we can use smollm2-135m taking either globally allowUnfree or
   # explicit allow with predicate
   useSmollm2-135m = pkgs.config.allowUnfree || allowUnfreePredicate smollm2-135m;
+
+  llama-downloader = pkgs.writeShellScriptBin "llama-app" ''
+    if [ "$1" != download ] || [ "$2" != --hf-repo ]; then
+      exit 1
+    fi
+    printf '%s\n' "$3" >> "$LLAMA_CACHE/downloads"
+  '';
 in
 {
   name = "llama-swap";
@@ -44,6 +51,12 @@ in
 
         services.llama-swap = {
           enable = true;
+          llamaCppPackage = llama-downloader;
+          loadModels = [
+            "example/model-one:Q4_K_M"
+            ""
+            "example/model-two"
+          ];
           settings =
             # config for basic tests
             if !useSmollm2-135m then
@@ -125,6 +138,10 @@ in
 
       machine.wait_for_unit('llama-swap')
       machine.wait_for_open_port(8080)
+
+      with subtest('downloads configured models before starting'):
+          downloads = machine.succeed('cat /var/cache/llama-cpp/downloads').splitlines()
+          assert downloads == ['example/model-one:Q4_K_M', 'example/model-two'], downloads
 
       with subtest('check is serving ui'):
         machine.succeed('curl --fail http:/localhost:8080/ui/')

@@ -8,12 +8,32 @@ let
   cfg = config.services.llama-swap;
   settingsFormat = pkgs.formats.yaml { };
   configFile = settingsFormat.generate "config.yaml" cfg.settings;
+  llama = lib.getExe' cfg.llamaCppPackage "llama-app";
 in
 {
   options.services.llama-swap = {
     enable = lib.mkEnableOption "the llama-swap service";
 
     package = lib.mkPackageOption pkgs "llama-swap" { };
+
+    llamaCppPackage = lib.mkPackageOption pkgs "llama-cpp" { };
+
+    loadModels = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      apply = builtins.filter (model: model != "");
+      default = [ ];
+      example = [
+        "bartowski/Llama-3.2-1B-Instruct-GGUF:Q4_K_M"
+        "ggml-org/gemma-3-1b-it-GGUF"
+      ];
+      description = ''
+        Download these models using llama.cpp before llama-swap starts.
+
+        Models use llama.cpp's `<user>/<model>[:quant]` Hugging Face format and
+        are stored in the cache shared with model commands run by llama-swap.
+        The quantization is optional and defaults to `Q4_K_M` when available.
+      '';
+    };
 
     listenAddress = lib.mkOption {
       type = lib.types.str;
@@ -110,8 +130,13 @@ in
 
     systemd.services.llama-swap = {
       description = "Model swapping for LLaMA C++ Server (or any local OpenAPI compatible server)";
-      after = [ "network.target" ];
+      wants = lib.optional (cfg.loadModels != [ ]) "network-online.target";
+      after = [ "network.target" ] ++ lib.optional (cfg.loadModels != [ ]) "network-online.target";
       wantedBy = [ "multi-user.target" ];
+
+      preStart = lib.concatMapStringsSep "\n" (
+        model: "${llama} download --hf-repo ${lib.escapeShellArg model}"
+      ) cfg.loadModels;
 
       serviceConfig = {
         Type = "exec";
@@ -129,6 +154,7 @@ in
         }";
         Restart = "on-failure";
         RestartSec = 3;
+        TimeoutStartSec = lib.mkIf (cfg.loadModels != [ ]) "infinity";
 
         # for GPU acceleration
         PrivateDevices = false;
