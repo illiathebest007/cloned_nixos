@@ -5,23 +5,26 @@
   fetchpatch,
   click,
   numpy,
+  setuptools,
   pyparsing,
   pytestCheckHook,
   hypothesis,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "snuggs";
   version = "1.4.7";
-  format = "setuptools";
+  pyproject = true;
 
   # Pypi doesn't ship the tests, so we fetch directly from GitHub
   src = fetchFromGitHub {
     owner = "mapbox";
     repo = "snuggs";
-    rev = version;
-    sha256 = "1p3lh9s2ylsnrzbs931y2vn7mp2y2xskgqmh767c9l1a33shfgwf";
+    tag = finalAttrs.version;
+    hash = "sha256-jj8H9Rgq0MSOObDiN3UXXtx67BY+jKTXz1ZTL3SCdNw=";
   };
+
+  build-system = [ setuptools ];
 
   patches = [
     # Use non-strict xfail for failing tests
@@ -32,7 +35,7 @@ buildPythonPackage rec {
     })
   ];
 
-  propagatedBuildInputs = [
+  dependencies = [
     click
     numpy
     pyparsing
@@ -49,4 +52,4 @@ buildPythonPackage rec {
     homepage = "https://github.com/mapbox/snuggs";
     maintainers = [ ];
   };
-}
+})
