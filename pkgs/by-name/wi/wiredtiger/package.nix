@@ -15,13 +15,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "wiredtiger";
-  version = "11.3.1";
+  version = "mongodb-8.3.5";
 
   src = fetchFromGitHub {
     repo = "wiredtiger";
     owner = "wiredtiger";
     tag = finalAttrs.version;
-    hash = "sha256-K5cZZTvZaWR6gVXF+mHNh7nHxMqi9XaEpB2qsd/pay8=";
+    hash = "sha256-5XJnP7mKapAGPEr2jajWH0/O/1eq/DDudyy4xy0JsQQ=";
   };
 
   nativeBuildInputs = [
