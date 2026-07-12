@@ -8655,96 +8655,9 @@ with pkgs;
   buildMozillaMach =
     opts: callPackage (import ../build-support/build-mozilla-mach/default.nix opts) { };
 
-  firefox-unwrapped = import ../applications/networking/browsers/firefox/packages/firefox.nix {
-    inherit
-      stdenv
-      lib
-      callPackage
-      fetchurl
-      nixosTests
-      buildMozillaMach
-      ;
-  };
-  firefox-beta-unwrapped =
-    import ../applications/networking/browsers/firefox/packages/firefox-beta.nix
-      {
-        inherit
-          stdenv
-          lib
-          callPackage
-          fetchurl
-          nixosTests
-          buildMozillaMach
-          ;
-      };
-  firefox-devedition-unwrapped =
-    import ../applications/networking/browsers/firefox/packages/firefox-devedition.nix
-      {
-        inherit
-          stdenv
-          lib
-          callPackage
-          fetchurl
-          nixosTests
-          buildMozillaMach
-          ;
-      };
-  firefox-esr-140-unwrapped =
-    import ../applications/networking/browsers/firefox/packages/firefox-esr-140.nix
-      {
-        inherit
-          stdenv
-          lib
-          callPackage
-          fetchurl
-          nixosTests
-          buildMozillaMach
-          ;
-      };
-  firefox-esr-unwrapped = firefox-esr-140-unwrapped;
+  firefox-esr-140-unwrapped = firefox-esr-unwrapped;
 
-  firefox = wrapFirefox firefox-unwrapped { };
-  firefox-beta = wrapFirefox firefox-beta-unwrapped { };
-  firefox-devedition = wrapFirefox firefox-devedition-unwrapped { };
-
-  firefox-mobile = callPackage ../applications/networking/browsers/firefox/mobile-config.nix { };
-
-  firefox-esr-140 = wrapFirefox firefox-esr-140-unwrapped {
-    nameSuffix = "-esr";
-    wmClass = "firefox-esr";
-    icon = "firefox-esr";
-  };
-  firefox-esr = firefox-esr-140;
-
-  firefox-bin-unwrapped = callPackage ../applications/networking/browsers/firefox-bin {
-    inherit (firefox-unwrapped.passthru) applicationName;
-    generated = import ../applications/networking/browsers/firefox-bin/release_sources.nix;
-  };
-
-  firefox-bin = wrapFirefox firefox-bin-unwrapped {
-    pname = "firefox-bin";
-  };
-
-  firefoxpwa = wrapFirefox firefoxpwa-unwrapped { };
-
-  librewolf = wrapFirefox librewolf-unwrapped {
-    inherit (librewolf-unwrapped) extraPrefsFiles extraPoliciesFiles;
-    libName = "librewolf";
-  };
-
-  librewolf-bin = wrapFirefox librewolf-bin-unwrapped {
-    pname = "librewolf-bin";
-    extraPrefsFiles = [
-      "${librewolf-bin-unwrapped}/lib/librewolf-bin-${librewolf-bin-unwrapped.version}/librewolf.cfg"
-    ];
-    extraPoliciesFiles = [
-      "${librewolf-bin-unwrapped}/lib/librewolf-bin-${librewolf-bin-unwrapped.version}/distribution/extra-policies.json"
-    ];
-  };
-
-  floorp-bin = wrapFirefox floorp-bin-unwrapped {
-    pname = "floorp-bin";
-  };
+  firefox-esr-140 = firefox-esr;
 
   inherit
     ({
@@ -9750,7 +9663,7 @@ with pkgs;
 
   wofi-pass = callPackage ../../pkgs/tools/security/pass/wofi-pass.nix { };
 
-  wrapFirefox = callPackage ../applications/networking/browsers/firefox/wrapper.nix { };
+  wrapFirefox = callPackage ../by-name/fi/firefox-unwrapped/wrapper.nix { };
 
   wrapThunderbird = callPackage ../applications/networking/mailreaders/thunderbird/wrapper.nix { };
 
@@ -10953,8 +10866,6 @@ with pkgs;
   vimUtils = callPackage ../applications/editors/vim/plugins/utils/vim-utils.nix { };
 
   vimPlugins = recurseIntoAttrs (callPackage ../applications/editors/vim/plugins { });
-
-  vimb = wrapFirefox vimb-unwrapped { };
 
   vivisect =
     with python3Packages;
