@@ -54,7 +54,7 @@ rustPlatform.buildRustPackage (
     __structuredAttrs = true;
 
     pname = "wealthfolio-server";
-    version = "3.5.3";
+    version = "3.6.1";
 
     src = fetchFromGitHub {
       owner = "wealthfolio";
