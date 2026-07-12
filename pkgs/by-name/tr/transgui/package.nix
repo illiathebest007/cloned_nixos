@@ -20,13 +20,13 @@
 
 stdenv.mkDerivation rec {
   pname = "transgui";
-  version = "5.18.0-unstable-2026-02-24";
+  version = "5.18.0-unstable-2026-07-11";
 
   src = fetchFromGitHub {
     owner = "transmission-remote-gui";
     repo = "transgui";
-    rev = "da71b860d4920f7ab847a48bd8d804725ddbad7b";
-    hash = "sha256-ZrzC0Pnf4HXC/XqOCzPfhAhfUvuchW2CgX3izfQAALo=";
+    rev = "48df3137720e644cde707e4998ef20e560f0fe71";
+    hash = "sha256-SYi7gpTgKyiGvC1LXhuKdiipKPRQ7VpoKb4ePZe654M=";
   };
 
   nativeBuildInputs = [
