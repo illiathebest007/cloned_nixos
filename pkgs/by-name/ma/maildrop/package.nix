@@ -11,11 +11,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "maildrop";
-  version = "3.2.1";
+  version = "4.0.3";
 
   src = fetchurl {
     url = "mirror://sourceforge/courier/maildrop/${finalAttrs.version}/maildrop-${finalAttrs.version}.tar.bz2";
-    hash = "sha256-PFiQ9NQzItTmPz6Aw6YJzeYF9ylm1iNPyIZBjZSdJLk=";
+    hash = "sha256-u7q2xAlaIxBAiJNcDvrqU62Bi2uoRr8ngNHLaEpxXpc=";
   };
 
   nativeBuildInputs = [ pkg-config ];
