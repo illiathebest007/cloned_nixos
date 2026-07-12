@@ -33,6 +33,9 @@ python3Packages.buildPythonApplication (finalAttrs: {
     description = "Last.FM scrobbler for MPD";
     mainProgram = "yams";
     license = lib.licenses.gpl3Only;
-    maintainers = with lib.maintainers; [ ccellado ];
+    maintainers = with lib.maintainers; [
+      acidbong
+      ccellado
+    ];
   };
 })
