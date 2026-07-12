@@ -23,16 +23,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "solana-agave";
-  version = "4.0.3";
+  version = "4.1.2";
 
   src = fetchFromGitHub {
     owner = "anza-xyz";
     repo = "agave";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-lbkuywAuLeTIoe/5zbKmxCbnNcEx96BiX6ftNJHutZE=";
+    hash = "sha256-mc8AthTKjDNZ/PfATLhOEBsvrNkcifhEPsJwq5PRqas=";
   };
 
-  cargoHash = "sha256-lQl8q0xMpXOmUirqL3Eyb4JcmYGSZK6pPMxQHOav9Zk=";
+  cargoHash = "sha256-uCQ0XMWQ9pabII9ZXwJzsGEGR5hoRjC4B7UkKvKoNwM=";
 
   nativeBuildInputs = [
     installShellFiles
