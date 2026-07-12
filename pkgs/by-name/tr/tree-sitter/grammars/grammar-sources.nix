@@ -736,10 +736,10 @@
   };
 
   fsharp = {
-    version = "0.3.0-unstable-2026-04-16";
+    version = "0.3.1-unstable-2026-07-10";
     url = "github:ionide/tree-sitter-fsharp";
-    rev = "5247c1197cb290fcaea0e0a793d32829c1396831";
-    hash = "sha256-ntcLDSt6BPF9PtASx221hwZhKl3yKKrzbEYQD/ghYxw=";
+    rev = "0fec1f86f6ad537efa35193959c2317148302d6e";
+    hash = "sha256-W6Wh7PWiMguZ+SAebEO4mma0KTRg5tQGVOFV/Iy9YoQ=";
     meta = {
       license = lib.licenses.mit;
       maintainers = with lib.maintainers; [
