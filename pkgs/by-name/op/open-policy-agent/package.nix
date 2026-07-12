@@ -14,16 +14,16 @@ assert
 
 buildGoModule (finalAttrs: {
   pname = "open-policy-agent";
-  version = "1.16.2";
+  version = "1.18.2";
 
   src = fetchFromGitHub {
     owner = "open-policy-agent";
     repo = "opa";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-f9t/BB0ldSUTaApjM75W9nw7jRC8Hp1t/KFRM/ky67s=";
+    hash = "sha256-z4zLeSVDULl2uYOURD8Cmq3qj7XJxXMd/jk5CaCrbUU=";
   };
 
-  vendorHash = "sha256-m+Mb2Llny7O9cfn8Js7MEaeYM9zC/CwWBAuliWE7G1E=";
+  vendorHash = "sha256-e3VQjkoGn3rHGQYHQ9q/h/BjOseaEF3BcYsWmxVd6Cw=";
 
   nativeBuildInputs = [ installShellFiles ];
 
