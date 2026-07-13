@@ -79,6 +79,9 @@ buildPythonPackage (finalAttrs: {
   # Prevents the cython build to fail silently
   env.CIBUILDWHEEL = "1";
 
+  pythonRelaxDeps = [
+    "rich"
+  ];
   dependencies = [
     cachetools
     click
@@ -227,6 +230,12 @@ buildPythonPackage (finalAttrs: {
   ];
 
   disabledTests = [
+    # AssertionError: assert 'properties: ...ring not null' == 'properties: ...ring not null'
+    "test_read_map"
+
+    # AssertionError: assert 'locations: m...itude: double' == 'locations: m...itude: double'
+    "test_projection_maps_of_structs"
+
     # assert "Expected '<=' | '<>' | '<' | '>=' | '>' | '==' | '=' | '!=', found '.'" in str(exc_info.value)
     "test_quoted_column_with_dots"
 

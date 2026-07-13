@@ -9,7 +9,6 @@
 
   # dependencies
   numpy,
-  types-pytz,
 
   # tests
   pytestCheckHook,
@@ -22,6 +21,7 @@
   openpyxl,
   pandas,
   pyarrow,
+  pyiceberg,
   pyreadstat,
   python-calamine,
   scipy,
@@ -33,23 +33,23 @@
   xlsxwriter,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "pandas-stubs";
-  version = "2.3.3.260113";
+  version = "3.0.3.260530";
   pyproject = true;
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "pandas-dev";
     repo = "pandas-stubs";
-    tag = "v${version}";
-    hash = "sha256-DJS3aG79IZowiTqHeOEgDdlH9Z1SXrbZ7yplCrFTtzw=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-vPXz4ibNbFE2B14pkGPN5EDAwhA92VgFXzMLR9da6WQ=";
   };
 
   build-system = [ poetry-core ];
 
   dependencies = [
     numpy
-    types-pytz
   ];
 
   nativeCheckInputs = [
@@ -63,6 +63,7 @@ buildPythonPackage rec {
     openpyxl
     pandas
     pyarrow
+    pyiceberg
     pyreadstat
     scipy
     sqlalchemy
@@ -72,6 +73,12 @@ buildPythonPackage rec {
     xarray
     xlsxwriter
     python-calamine
+  ];
+
+  pytestFlags = [
+    # DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future.
+    # This includes implicit conversion of bare integers (e.g. `+ 1`).Please use a specific unit instead.
+    "-Wignore::DeprecationWarning"
   ];
 
   disabledTests = [
@@ -102,4 +109,4 @@ buildPythonPackage rec {
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ malo ];
   };
-}
+})
