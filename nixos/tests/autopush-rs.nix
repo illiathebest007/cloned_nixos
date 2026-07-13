@@ -17,7 +17,7 @@
         };
         system.services.autopush-autoconnect = {
           imports = [
-            pkgs.autopush-rs.services.autoconnect
+            ../modules/system/service/modular/autopush-rs/autoconnect/system.nix
           ];
           autoconnect.settings = {
             #do not use this key in production!!!
@@ -28,7 +28,7 @@
         };
         system.services.autopush-autoendpoint = {
           imports = [
-            pkgs.autopush-rs.services.autoendpoint
+            ../modules/system/service/modular/autopush-rs/autoendpoint/system.nix
           ];
           autoendpoint.settings = {
             #do not use this key in production!!!

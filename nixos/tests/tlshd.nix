@@ -34,7 +34,7 @@ in
       { pkgs, ... }:
       {
         system.services.tlshd = {
-          imports = [ pkgs.ktls-utils.services.default ];
+          imports = [ ../modules/system/service/modular/ktls-utils/default/system.nix ];
           tlshd.settings = {
             "authenticate.server" = {
               "x509.certificate" = toString serverCert;
@@ -59,7 +59,7 @@ in
       { pkgs, ... }:
       {
         system.services.tlshd = {
-          imports = [ pkgs.ktls-utils.services.default ];
+          imports = [ ../modules/system/service/modular/ktls-utils/default/system.nix ];
           tlshd.settings = {
             "authenticate.client" = {
               "x509.certificate" = toString clientCert;

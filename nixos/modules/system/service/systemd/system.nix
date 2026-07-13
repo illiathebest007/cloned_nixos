@@ -68,6 +68,10 @@ let
     ];
     extraRootSpecialArgs = {
       systemdPackage = config.systemd.package;
+      # Exposed so environment-specific service variants under
+      # `nixos/modules/system/service/modular/` can pull in their pure base from
+      # `pkgs.<name>.services.<svc>`.
+      inherit pkgs;
     };
   };
 in

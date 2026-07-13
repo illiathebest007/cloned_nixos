@@ -17,7 +17,7 @@
       { pkgs, ... }:
       {
         system.services."ghostunnel-plain-old" = {
-          imports = [ pkgs.ghostunnel.services.default ];
+          imports = [ ../modules/system/service/modular/ghostunnel/default/system.nix ];
           ghostunnel = {
             listen = "0.0.0.0:443";
             cert = "/root/service-cert.pem";
@@ -28,7 +28,7 @@
           };
         };
         system.services."ghostunnel-client-cert" = {
-          imports = [ pkgs.ghostunnel.services.default ];
+          imports = [ ../modules/system/service/modular/ghostunnel/default/system.nix ];
           ghostunnel = {
             listen = "0.0.0.0:1443";
             cert = "/root/service-cert.pem";

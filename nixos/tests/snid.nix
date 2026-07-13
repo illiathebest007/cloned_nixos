@@ -8,7 +8,7 @@
       { pkgs, ... }:
       {
         system.services.snid = {
-          imports = [ pkgs.snid.services.default ];
+          imports = [ ../modules/system/service/modular/snid/default/system.nix ];
           snid = {
             listen = [ "tcp:8443" ];
             mode = "tcp";
