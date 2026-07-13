@@ -4,7 +4,7 @@
   pkg-config,
   alsa-lib,
   cmake,
-  opus,
+  libopus,
   lib,
   stdenv,
   # TODO: Clean up on `staging`
@@ -24,7 +24,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoHash = "sha256-S1ij7AukfmDosZz0TW9AVuriUFw4Eq0Pk6KxhcOr17o=";
 
   buildInputs = [
-    opus
+    libopus
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     alsa-lib
