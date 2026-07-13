@@ -2304,6 +2304,55 @@ runTests {
       expected = foldl' mergeAttrs { } list;
     };
 
+  testMergeAttrsList'Example1 = {
+    expr = attrsets.mergeAttrsList' [
+      {
+        a = 0;
+        b = 1;
+      }
+      {
+        c = 2;
+        d = 3;
+      }
+    ];
+    expected = {
+      a = 0;
+      b = 1;
+      c = 2;
+      d = 3;
+    };
+  };
+  testMergeAttrsList'Example2 = {
+    expr = attrsets.mergeAttrsList' [
+      { a = 0; }
+      { a = 1; }
+    ];
+    expected = {
+      a = 0;
+    };
+  };
+  testMergeAttrsList'ExampleMany =
+    let
+      list = genList (
+        n:
+        listToAttrs (
+          genList (
+            m:
+            let
+              # Integer divide n by two to create duplicate attributes
+              key = "halfn${toString (n / 2)}m${toString m}";
+              val = "n${toString n}m${toString m}";
+            in
+            nameValuePair key val
+          ) 100
+        )
+      ) 100;
+    in
+    {
+      expr = attrsets.mergeAttrsList' list;
+      expected = foldl' (a: b: b // a) { } list;
+    };
+
   # code from the example
   testRecursiveUpdateUntil = {
     expr =
