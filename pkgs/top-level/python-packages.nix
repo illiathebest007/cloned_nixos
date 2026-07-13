@@ -4327,6 +4327,8 @@ self: super: with self; {
 
   dinghy = callPackage ../development/python-modules/dinghy { };
 
+  dingtalk-stream = callPackage ../development/python-modules/dingtalk-stream { };
+
   dingz = callPackage ../development/python-modules/dingz { };
 
   dio-chacon-wifi-api = callPackage ../development/python-modules/dio-chacon-wifi-api { };
@@ -11944,6 +11946,8 @@ self: super: with self; {
 
   oathtool = callPackage ../development/python-modules/oathtool { };
 
+  oauth-cli-kit = callPackage ../development/python-modules/oauth-cli-kit { };
+
   oauth2-client = callPackage ../development/python-modules/oauth2-client { };
 
   oauth2client = callPackage ../development/python-modules/oauth2client { };
@@ -17206,6 +17210,8 @@ self: super: with self; {
 
   qpsolvers = callPackage ../development/python-modules/qpsolvers { };
 
+  qq-botpy = callPackage ../development/python-modules/qq-botpy { };
+
   qrcode = callPackage ../development/python-modules/qrcode { };
 
   qrcode-terminal = callPackage ../development/python-modules/qrcode-terminal { };
@@ -18685,6 +18691,8 @@ self: super: with self; {
   slack-bolt = callPackage ../development/python-modules/slack-bolt { };
 
   slack-sdk = callPackage ../development/python-modules/slack-sdk { };
+
+  slackify-markdown = callPackage ../development/python-modules/slackify-markdown { };
 
   slapd = callPackage ../development/python-modules/slapd { };
 
