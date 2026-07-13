@@ -1,0 +1,51 @@
+{
+  busybox,
+  cmake,
+  fakeroot,
+  fetchFromGitLab,
+  gitUpdater,
+  lib,
+  python3,
+  stdenv,
+}:
+stdenv.mkDerivation (finalAttrs: {
+  pname = "mkroot-utils";
+  version = "0.5.2";
+
+  src = fetchFromGitLab {
+    owner = "arpa2";
+    repo = "mkroot-utils";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-Si5104klDByQcxagTKC9iRJEAlQXtfMYZs7m5ZxeLts=";
+  };
+
+  __structuredAttrs = true;
+  strictDeps = true;
+
+  nativeBuildInputs = [
+    cmake
+    python3
+  ];
+
+  prePatch = ''
+    for f in CMakeLists.txt flash/flash.c pico/picoget.c; do
+      substituteInPlace $f --replace-fail '/bin/ash' '${lib.getExe' busybox "ash"}'
+    done
+    patchShebangs test
+  '';
+
+  nativeCheckInputs = [ fakeroot ];
+
+  doCheck = true;
+
+  passthru.updateScript = gitUpdater {
+    rev-prefix = "v";
+  };
+
+  meta = {
+    description = "Simple utilities to extend RunC and \"mkroot\"";
+    homepage = "https://gitlab.com/arpa2/mkroot-utils";
+    license = lib.licenses.bsd2;
+    teams = with lib.teams; [ ngi ];
+  };
+})
