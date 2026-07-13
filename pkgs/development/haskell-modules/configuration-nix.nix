@@ -400,12 +400,18 @@ builtins.intersectAttrs super {
   # So pandoc-server can be used:
   # https://pandoc.org/MANUAL.html#running-pandoc-as-a-web-server
   # TODO(@sternenseemann): provide pandoc-server.cgi symlink?
-  pandoc-cli = overrideCabal (drv: {
-    postInstall = ''
-      ${drv.postInstall or ""}
-      ln -s "''${!outputBin}/bin/pandoc" "''${!outputBin}/bin/pandoc-server"
-    '';
-  }) super.pandoc-cli;
+  # Manually set the `lua` and `server` Cabal flags so they can't be silently dropped:
+  # https://github.com/NixOS/nixpkgs/issues/540900
+  pandoc-cli = enableCabalFlag "lua" (
+    enableCabalFlag "server" (
+      overrideCabal (drv: {
+        postInstall = ''
+          ${drv.postInstall or ""}
+          ln -s "''${!outputBin}/bin/pandoc" "''${!outputBin}/bin/pandoc-server"
+        '';
+      }) super.pandoc-cli
+    )
+  );
 
   # Use Nixpkgs' double-conversion library
   double-conversion = disableCabalFlag "embedded_double_conversion" (
