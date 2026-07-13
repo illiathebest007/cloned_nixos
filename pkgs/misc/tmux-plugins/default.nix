@@ -871,12 +871,12 @@ in
   session-wizard = mkTmuxPlugin rec {
     pluginName = "session-wizard";
     rtpFilePath = "session-wizard.tmux";
-    version = "1.4.0";
+    version = "1.5.0";
     src = pkgs.fetchFromGitHub {
       owner = "27medkamal";
       repo = "tmux-session-wizard";
       rev = "V${version}";
-      hash = "sha256-mLpZQSo8nildawsPxGwkcETNwlRq6O1pfy/VusMNMaw=";
+      hash = "sha256-P5SuIgPVEEnoyn/jzUbORQBVT7DBee1OWj9MKD1pPYs=";
     };
     meta = {
       homepage = "https://github.com/27medkamal/tmux-session-wizard";
