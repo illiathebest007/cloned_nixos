@@ -6,16 +6,16 @@
 
 buildNpmPackage rec {
   pname = "npm-check-updates";
-  version = "19.3.2";
+  version = "22.2.9";
 
   src = fetchFromGitHub {
     owner = "raineorshine";
     repo = "npm-check-updates";
     tag = "v${version}";
-    hash = "sha256-rQRBPfP7w9a2qCjOxNtl9mmSJiYZYbJyyOh3FEfckxk=";
+    hash = "sha256-MFGtpAHckac3OPlCcJzyziBCyJ0qVws2J3vH1eciNYs=";
   };
 
-  npmDepsHash = "sha256-wcpaJv8ji5Yr8Whp+fk+CYp4w3WcnYo20q/Injf/7Z8=";
+  npmDepsHash = "sha256-DqCNj4ATLAIIES01ksh4+/GJCXIrBjI2Yn8m/YPWTcs=";
 
   postPatch = ''
     sed -i '/"prepare"/d' package.json
