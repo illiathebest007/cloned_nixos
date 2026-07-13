@@ -16,13 +16,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "atheme";
-  version = "7.2.12-unstable-2026-06-06";
+  version = "7.2.12-unstable-2026-07-05";
 
   src = fetchFromGitHub {
     owner = "atheme";
     repo = "atheme";
-    rev = "b8b23c51cda120f2cfc5af9ac639cd257575f2ce";
-    hash = "sha256-+hOJH9tK78fNrxKyergHqMWaY0yBiFEWssS/r9IOQT0=";
+    rev = "eceaf8581bf83485f3643015d524891ba76ab042";
+    hash = "sha256-+KVyHLDvys+eCkwjduhpjK+yCwCt5fHmiXe6RWz87KA=";
     # for modules and pinned libmowgli
     fetchSubmodules = true;
     # configure checks for git tree
