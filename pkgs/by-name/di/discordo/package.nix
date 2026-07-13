@@ -11,16 +11,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "discordo";
-  version = "0-unstable-2026-05-12";
+  version = "0-unstable-2026-07-09";
 
   src = fetchFromGitHub {
     owner = "ayn2op";
     repo = "discordo";
-    rev = "af65e21854ccb4cb39cafebfd6afbd5f4858a9f0";
-    hash = "sha256-0Eiil0gaLlgQRcLIa2XbBF95+pGNGzAIiFRJ7X0r/W0=";
+    rev = "84c6615956e8105fff72772a8790669ef63d0602";
+    hash = "sha256-IuAducBnOI/Zi31fgDHgYVNvU3Quw+OBb3Gp3/BTt6k=";
   };
 
-  vendorHash = "sha256-g/kGDK0QKZZAGczrXtVskqpsbES+MZGiuqycJ8YO6DA=";
+  vendorHash = "sha256-+ef3ZNZkXXr+PhsoOhu9hcDlhemHx4CZ4vM5qi0/tq4=";
 
   env.CGO_ENABLED = 1;
 
