@@ -45,14 +45,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "strawberry-graphql";
-  version = "0.319.0";
+  version = "0.320.4";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "strawberry-graphql";
     repo = "strawberry";
     tag = finalAttrs.version;
-    hash = "sha256-7mbinSIb0AhqMggaziiLCZQBJ0i2G6Dq0ZjGVnFLDiY=";
+    hash = "sha256-8ZuwZvIpYS9CVIv0IccKinRhKp3BByiYmm9J4ZwFRYU=";
   };
 
   postPatch = ''
