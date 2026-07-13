@@ -1,168 +1,627 @@
 {
+  options,
   config,
   lib,
   pkgs,
   ...
 }:
 
-with lib;
-
 let
+  inherit (lib.types)
+    attrsOf
+    listOf
+    nullOr
+    path
+    str
+    submodule
+    package
+    ;
+  inherit (lib)
+    concatMapStringsSep
+    converge
+    filter
+    filterAttrsRecursive
+    getExe
+    literalExpression
+    mapAttrs'
+    mkDefault
+    mkIf
+    mkMerge
+    mkOption
+    mkRenamedOptionModule
+    mkRemovedOptionModule
+    nameValuePair
+    optional
+    recursiveUpdate
+    types
+    ;
+
   cfg = config.services.traefik;
-
-  format = pkgs.formats.toml { };
-
-  dynamicConfigFile =
-    if cfg.dynamicConfigFile == null then
-      format.generate "config.toml" cfg.dynamicConfigOptions
-    else
-      cfg.dynamicConfigFile;
-
-  staticConfigFile =
-    if cfg.staticConfigFile == null then
-      format.generate "config.toml" (
-        recursiveUpdate cfg.staticConfigOptions {
-          providers.file.filename = "${dynamicConfigFile}";
-        }
-      )
-    else
-      cfg.staticConfigFile;
-
-  finalStaticConfigFile =
-    if cfg.environmentFiles == [ ] then staticConfigFile else "/run/traefik/config.toml";
+  opt = options.services.traefik;
+  json = pkgs.formats.json { };
+  # Traefik accepts JSON as a valid YAML subset
+  defaultOptPrio = (lib.mkOptionDefault { }).priority;
 in
 {
+  imports = [
+    (mkRemovedOptionModule
+      [
+        "services"
+        "traefik"
+        "useEnvSubst"
+      ]
+      # TODO link docs
+      "Use `services.traefik.environmentFiles` instead, see DOCSLINK"
+    )
+    (mkRenamedOptionModule
+      [
+        "services"
+        "traefik"
+        "staticConfigFile"
+      ]
+      [
+        "services"
+        "traefik"
+        "install"
+        "file"
+      ]
+    )
+    (mkRenamedOptionModule
+      [
+        "services"
+        "traefik"
+        "staticConfigOptions"
+      ]
+      [
+        "services"
+        "traefik"
+        "install"
+        "settings"
+      ]
+    )
+    (mkRenamedOptionModule
+      [
+        "services"
+        "traefik"
+        "dynamicConfigFile"
+      ]
+      [
+        "services"
+        "traefik"
+        "routing"
+        "file"
+      ]
+    )
+    (mkRenamedOptionModule
+      [
+        "services"
+        "traefik"
+        "dynamicConfigOptions"
+      ]
+      [
+        "services"
+        "traefik"
+        "routing"
+        "settings"
+      ]
+    )
+  ];
   options.services.traefik = {
-    enable = mkEnableOption "Traefik web server";
+    enable = lib.mkEnableOption "Traefik web server";
+    package = lib.mkPackageOption pkgs "traefik" { };
 
-    staticConfigFile = mkOption {
-      default = null;
-      example = literalExpression "/path/to/static_config.toml";
-      type = types.nullOr types.path;
-      description = ''
-        Path to traefik's static configuration to use.
-        (Using that option has precedence over `staticConfigOptions` and `dynamicConfigOptions`)
-      '';
-    };
+    install = {
+      file = mkOption {
+        default = json.generate "install_config.json" (
+          # converge is needed to fully remove entire trees of empty attribute sets
+          converge (
+            # remove `null` (used for comparisons of unset values)
+            # and `{}` or `[]`, which is left behind by type checked submodule options
+            filterAttrsRecursive (_: val: val != null && val != { } && val != [ ])
+          ) cfg.install.settings
+        );
+        example = literalExpression "/path/to/install_config.yml";
+        type = path;
+        # Ideally default option values would instead be filtered by `options.<option>.highestPrio == (lib.mkOptionDefault {}).priority`
+        # TODO exclusivity warning wording
+        description = ''
+          Path to Traefik's install configuration file, passed to the daemon as `--configfile`
 
-    staticConfigOptions = mkOption {
-      description = ''
-        Static configuration for Traefik.
-      '';
-      type = format.type;
-      default = {
-        entryPoints.http.address = ":80";
+          ::: {.note}
+          You cannot use this option alongside the declarative install configuration options.
+          :::
+        '';
       };
-      example = {
-        entryPoints.web.address = ":8080";
-        entryPoints.http.address = ":80";
+      settings = mkOption {
+        description = ''
+          Install configuration for Traefik, written in Nix.
 
-        api = { };
-      };
-    };
+          ::: {.warning}
+          Empty values (`{}`, `[]`, and `null`) are filtered out by default, since they are used to represent
+          unset values in option defaults.
+          Instead of declaring empty but present attributes as `attr = {}`, declare them as `attr = true`.
+          To see exactly how this is handled, look at the default value of `cfg.install.settings`
+          :::
 
-    dynamicConfigFile = mkOption {
-      default = null;
-      example = literalExpression "/path/to/dynamic_config.toml";
-      type = types.nullOr types.path;
-      description = ''
-        Path to traefik's dynamic configuration to use.
-        (Using that option has precedence over `dynamicConfigOptions`)
-      '';
-    };
+          ::: {.note}
+          This will be serialized to JSON (which is considered valid YAML) at build, and passed to Traefik as `--configfile`.
+          :::
+        '';
+        type = types.submodule {
+          freeformType = json.type;
+          options = {
+            providers = {
+              file = {
+                filename = mkOption {
+                  default = cfg.routing.file;
+                };
+                directory = mkOption {
+                  default = cfg.routing.dir;
+                };
+              };
+            };
+            # TODO make sure this properly replaces `mkIf` statement as intended
+            experimental.localPlugins = mkOption {
+              default =
+                if (cfg.localPluginPackages != [ ]) then
+                  lib.listToAttrs (
+                    map (
+                      plugin: lib.nameValuePair plugin.plugin { inherit (plugin) moduleName; }
+                    ) cfg.localPluginPackages
+                  )
+                else
+                  { };
+              example = {
+                "wasm-plugin-name".settings = {
+                  envs = [ "SECRET_ENV" ];
+                  mounts = [ "/path/to/mount" ];
+                };
+              };
+              description = ''
+                Local plugins allow you to use plugins from a local directory, without publishing them to the Traefik plugin catalog.
 
-    dynamicConfigOptions = mkOption {
-      description = ''
-        Dynamic configuration for Traefik.
-      '';
-      type = format.type;
-      default = { };
-      example = {
-        http.routers.router1 = {
-          rule = "Host(`localhost`)";
-          service = "service1";
+                ::: {.note}
+                By default, this will create an attribute set from the option `cfg.localPluginPackages`. To add a plugin from a package, use that option instead.
+                :::
+              '';
+            };
+          };
         };
-
-        http.services.service1.loadBalancer.servers = [ { url = "http://localhost:8080"; } ];
+        default = { };
+        example = {
+          entryPoints = {
+            "web" = {
+              address = ":80";
+              http.redirections.entryPoint = {
+                permanent = true;
+                scheme = "https";
+                to = "websecure";
+              };
+            };
+            "websecure" = {
+              address = ":443";
+              asDefault = true;
+            };
+          };
+        };
       };
+
+    };
+
+    routing = {
+      file = mkOption {
+        default = if (cfg.routing.settingsDrv != null) then "/etc/traefik/routing.yml" else null;
+        example = literalExpression "/path/to/routing_config.yml";
+        type = nullOr path;
+        #TODO polish/formatting
+        description = ''
+          Path to Traefik's routing configuration file.
+
+          ::: {.note}
+          You cannot use this option alongside the declarative routing configuration options.
+          :::
+
+          ::: {.note}
+          If declarative routing configuration has been set, it will automatically be serialized to JSON (which Traefik accepts as a valid YAML subset) at build
+          and linked to `/etc/traefik/routing.yml`. The file permissions and directories will be set automatically if `user == traefik`, otherwise
+          you are responsible for ensuring those are set before the traefik service starts.
+          :::
+
+          ::: {.note}
+          To avoid this behaviour entirely, prefer setting `install.settings.providers.file.*` directly instead
+          :::
+        '';
+      };
+      dir = mkOption {
+        default = null;
+        example = literalExpression "/etc/traefik/routing";
+        type = nullOr path;
+        #TODO add warning for exclusivity, relevant documentation
+        description = ''
+          Path to the directory Traefik should watch for configuration files.
+
+          ::: {.warning}
+          Files in this directory matching the glob `_nixos-*` (reserved for Nix-managed routing configurations) will be deleted as part of
+          `systemd-tmpfiles-resetup.service`, _**regardless of their origin.**_.
+          :::
+        '';
+      };
+      extraFiles = mkOption {
+        type = attrsOf (submodule {
+          options.settings = mkOption {
+            type = json.type;
+            #TODO fix note,
+            #TODO mention auto merge
+            description = ''
+              Routing configuration for Traefik, written in Nix.
+
+              ::: {.note}
+              This will be serialized to JSON (which Traefik accepts as a valid YAML subset) at build, and passed as part of the install file.
+              :::
+            '';
+            example = {
+              http.routers."api" = {
+                service = "api@internal";
+                rule = "Host(`localhost`)";
+              };
+            };
+          };
+        });
+        default = { };
+        example = {
+          "dashboard".settings = {
+            http.routers."api" = {
+              service = "api@internal";
+              rule = "Host(`198.51.100.1`)";
+            };
+          };
+        };
+        # TODO process `extraFiles` and/or `settingsDrv` and validate by json schema,
+        # schema available at schemastore.org
+        # Complete as part of separate PR
+        description = ''
+          Routing configuration files to write. These are symlinked in `services.traefik.routing.dir` upon activation,
+          allowing configuration to be updated without restarting the primary daemon.
+
+          ::: {.note}
+          Due to [a limitation in Traefik](https://github.com/traefik/traefik/issues/10890); a syntax error in _**any**_ routing configuration will cause the _**entire file provider**_ to be ignored.
+          This may cause interruption in service, which may include access to the Traefik dashboard, if [enabled and configured](https://doc.traefik.io/traefik/reference/install-configuration/api-dashboard/).
+          :::
+        '';
+      };
+
+      settingsDrv = mkOption {
+        type = nullOr path;
+        readOnly = true;
+        description = ''
+          Final declarative routing configuration. If `cfg.routing.settings` is declared, this will contain it.
+          If `cfg.routing.extraFiles` is declared but `cfg.routing.dir` is not, the contents of `cfg.routing.extraFiles.*.settings`
+          will be merged with `cfg.routing.settings`.
+          This allows other modules to write `enableTraefik` options which are compatible with both `cfg.routing.extraFiles` and `cfg.routing.settings`
+
+          ::: {.note}
+          Modules implementing an `enableTraefik` option should list the following in its description, so that users may override values as needed:
+          - The names of any added:
+            - `extraFiles`
+            - `services`
+            - `routers`
+          - Whether they declare a router, service, or both
+          :::
+        '';
+        default =
+          if (cfg.routing.settings != { }) then
+            json.generate "traefik-routing-settings.yml" (
+              recursiveUpdate cfg.routing.settings (
+                lib.optionalAttrs (cfg.routing.extraFiles != { } && cfg.routing.dir == null) lib.foldAttrs (
+                  item: acc: recursiveUpdate item acc
+                ) { } (lib.mapAttrsToList (name: value: value.settings) cfg.routing.extraFiles)
+              )
+            )
+          else
+            null;
+      };
+      settings = mkOption {
+        type = json.type;
+        description = ''
+          Routing configuration for Traefik, written in Nix.
+        '';
+        default = { };
+        example = {
+          http.routers."api" = {
+            service = "api@internal";
+            rule = "Host(`localhost`)";
+          };
+        };
+      };
+    };
+    localPluginPackages = mkOption {
+      default = [ ];
+      type = listOf package;
+      example = [
+        pkgs.geoblock
+        pkgs.fetchTraefikPlugin
+        {
+          plugin = "plugindemo";
+          owner = "traefik";
+          version = "0.2.2";
+          hash = "sha256-6MuKVvtHUtWuibjUMZknOEklzaHQUjRYHvXdP2QqE6c=";
+        }
+      ];
+      # TODO mention how to add packages which aren't in nixpkgs yet
+      description = ''
+        List of plugin packages to be added to the `localPlugins` attribute in the install configuration.
+
+        These plugins can be packaged in Nixpkgs, or [fetched directly](#module-services-traefik-plugins-custom)
+      '';
     };
 
     dataDir = mkOption {
       default = "/var/lib/traefik";
-      type = types.path;
+      type = path;
       description = ''
-        Location for any persistent data traefik creates, ie. acme
+        Location for any persistent data Traefik creates, such as the ACME certificate store.
+
+        ::: {.note}
+        If left as the default value, this directory will automatically be created
+        before the Traefik server starts, otherwise you are responsible for ensuring
+        the directory exists with appropriate ownership and permissions.
+        :::
+      '';
+    };
+
+    user = mkOption {
+      default = "traefik";
+      type = str;
+      description = ''
+        User under which Traefik runs.
+
+        ::: {.note}
+        If left as the default value this user will automatically be created
+        on system activation, otherwise you are responsible for
+        ensuring the user exists before the Traefik service starts.
+        :::
       '';
     };
 
     group = mkOption {
       default = "traefik";
-      type = types.str;
-      example = "docker";
+      type = str;
       description = ''
-        Set the group that traefik runs under.
-        For the docker backend this needs to be set to `docker` instead.
+        Primary group under which Traefik runs.
+        For the Docker backend, use {option}`services.traefik.supplementaryGroups` instead of overriding this option.
+
+        ::: {.note}
+        If left as the default value this group will automatically be created
+        on system activation, otherwise you are responsible for
+        ensuring the group exists before the Traefik service starts.
+        :::
       '';
     };
 
-    package = mkPackageOption pkgs "traefik" { };
+    supplementaryGroups = mkOption {
+      default = [ ];
+      type = listOf str;
+      example = [ "docker" ];
+      description = ''
+        Additional groups under which Traefik runs.
+        This can be used to give additional permissions, such as the group required by the `docker` provider.
+
+        ::: {.note}
+        With the `docker` routing provider, Traefik manages connection to containers via the Docker socket,
+        which requires membership of the `docker` group for write access.
+        :::
+      '';
+    };
 
     environmentFiles = mkOption {
       default = [ ];
-      type = types.listOf types.path;
+      type = listOf path;
       example = [ "/run/secrets/traefik.env" ];
+      # TODO make sure this covers all use cases, give instructions on how to reference
+      # an environment variable from within the traefik install/routing config if applicable
       description = ''
-        Files to load as environment file. Environment variables from this file
-        will be substituted into the static configuration file using envsubst.
+        Files to load as an environment file just before Traefik starts.
+        This can be used to pass secrets such as [DNS challenge API tokens](https://doc.traefik.io/traefik/reference/install-configuration/tls/certificate-resolvers/acme/#providers) or [ENV variables](https://doc.traefik.io/traefik/reference/install-configuration/boot-environment/#environment-variables).
+        ```
+        DESEC_TOKEN=
+        TRAEFIK_CERTIFICATESRESOLVERS_<NAME>_ACME_EAB_HMACENCODED=
+        TRAEFIK_CERTIFICATESRESOLVERS_<NAME>_ACME_EAB_KID=
+        ```
+        ::: {.warn}
+        The traefik install configuration methods (env, CLI, and file) are mutually exclusive.
+        :::
       '';
     };
   };
 
   config = mkIf cfg.enable {
-    systemd.tmpfiles.rules = [ "d '${cfg.dataDir}' 0700 traefik traefik - -" ];
+    assertions = [
+      {
+        # TODO ensure this works with install.settings being a submodule
+        assertion =
+          opt.install.file.highestPrio != defaultOptPrio
+          -> opt.install.settings.highestPrio == defaultOptPrio;
+        message = ''
+          The 'services.traefik.install.file' and 'services.traefik.install.settings'
+          options are mutually exclusive for the Traefik install config.
+          It is recommended to use 'settings'.
+        '';
+      }
+      (
+        let
+          isEmpty = a: (a == { } || a == [ ] || a == null);
+        in
+        {
+          assertion =
+            (opt.install.file.highestPrio != defaultOptPrio)
+            -> (builtins.all isEmpty [
+              cfg.routing.extraFiles
+              cfg.routing.dir
+              cfg.routing.file
+              cfg.routing.settings
+            ]);
+          message = ''
+            None of the routing configuration options may be used if Traefik is being managed imperatively.
+            The following options have non-default values:
+              - ${
+                concatMapStringsSep "\n  - " (str: "'services.traefik.routing.${str}'") (
+                  filter (attr: !(isEmpty cfg.routing."${attr}")) [
+                    "extraFiles"
+                    "dir"
+                    "file"
+                    "settings"
+                  ]
+                )
+              }
+          '';
+        }
+      )
+      {
+        assertion = cfg.routing.file != null -> cfg.routing.dir == null;
+        message = ''
+          The 'services.traefik.routing.file' and 'services.traefik.routing.dir' options
+          are mutually exclusive for the Traefik routing config. It is recommended to use
+          'services.traefik.routing.dir' with 'services.traefik.routing.extraFiles'.
+        '';
+      }
+      {
+        assertion = cfg.routing.extraFiles != { } && cfg.routing.settings == { } -> cfg.routing.dir != null;
+        message = ''
+          'services.traefik.routing.extraFiles' requires the routing file provider to be set
+          to a directory. Please set a path for 'services.traefik.routing.dir'.
+        '';
+      }
+      {
+        assertion = cfg.group != "docker";
+        message = ''
+          Setting the primary group to 'docker' will cause files, such as those generated
+          by 'services.traefik.routing.extraFiles', to be owned by the group 'docker', which
+          may be a security risk. Use 'services.traefik.supplementaryGroups' instead.
+        '';
+      }
+    ];
+
+    warnings =
+      optional (!(builtins.elem "docker" cfg.supplementaryGroups -> config.virtualisation.docker.enable))
+        # TODO wording of "is this intentional"
+        "'services.traefik.supplementaryGroups' contains the 'docker' group, but 'virtualisation.docker.enable' is not enabled. If this is intentional, please open an issue notifying the traefik maintainers"
+      # TODO check for functionality as intended
+      # TODO does/can this show where the definition location is (i.e. what file of the user's config)?
+      ++ optional (!(builtins.all (plugin: plugin._isTraefikPlugin or false) cfg.localPluginPackages)) ''
+        Some of the Traefik local plugins in 'services.traefik.localPluginPackages' may be misconfigured.
+        The following paths are built from derivations that do not have the '_isTraefikPlugin' attribute set to 'true':
+        - ${
+          concatMapStringsSep "\n- " (badPlugin: badPlugin.outPath) (
+            filter (plugin: !plugin._isTraefikPlugin or false) cfg.localPluginPackages
+          )
+        }
+      '';
+
+    # https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes
+    boot.kernel.sysctl = {
+      "net.core.rmem_max" = mkDefault 7500000;
+      "net.core.wmem_max" = mkDefault 7500000;
+    };
 
     systemd.services.traefik = {
-      description = "Traefik web server";
+      description = "Traefik reverse proxy";
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
       startLimitIntervalSec = 86400;
       startLimitBurst = 5;
+      unitConfig.Documentation = "https://doc.traefik.io/traefik/";
       serviceConfig = {
         EnvironmentFile = cfg.environmentFiles;
-        ExecStartPre = lib.optional (cfg.environmentFiles != [ ]) (
-          pkgs.writeShellScript "pre-start" ''
-            umask 077
-            ${pkgs.envsubst}/bin/envsubst -i "${staticConfigFile}" > "${finalStaticConfigFile}"
-          ''
-        );
-        ExecStart = "${cfg.package}/bin/traefik --configfile=${finalStaticConfigFile}";
-        Type = "simple";
-        User = "traefik";
+        ExecStart = "${getExe cfg.package} --configfile=${cfg.install.file}";
+        Type = "notify";
+        User = cfg.user;
         Group = cfg.group;
-        Restart = "on-failure";
+        SupplementaryGroups = mkIf (cfg.supplementaryGroups != [ ]) cfg.supplementaryGroups;
+        Restart = "always";
         AmbientCapabilities = "cap_net_bind_service";
         CapabilityBoundingSet = "cap_net_bind_service";
         NoNewPrivileges = true;
-        LimitNPROC = 64;
+        TasksMax = 64;
         LimitNOFILE = 1048576;
         PrivateTmp = true;
         PrivateDevices = true;
         ProtectHome = true;
-        ProtectSystem = "full";
+        ProtectSystem = "strict";
+        ProtectKernelTunables = true;
+        ProtectControlGroups = true;
         ReadWritePaths = [ cfg.dataDir ];
+        ReadOnlyPaths = optional (cfg.routing.dir != null) cfg.routing.dir;
+        RuntimeDirectoryMode = "0700";
         RuntimeDirectory = "traefik";
         WorkingDirectory = cfg.dataDir;
+        WatchdogSec = "1s";
       };
     };
 
-    users.users.traefik = {
-      group = "traefik";
-      home = cfg.dataDir;
-      createHome = true;
-      isSystemUser = true;
-    };
+    systemd.tmpfiles.settings."10-traefik" = mkMerge [
+      (mkIf (cfg.user == "traefik" || cfg.group == "traefik") {
+        ${cfg.dataDir}.d = {
+          user = mkIf (cfg.user == "traefik") cfg.user;
+          group = mkIf (cfg.group == "traefik") cfg.group;
+          mode = "0770";
+        };
+      })
+      (mkIf (cfg.routing.settingsDrv != null) {
+        "/etc/traefik/routing.yml"."L+".argument = toString cfg.routing.settingsDrv;
+      })
+      (mkIf (cfg.routing.dir != null && (cfg.user == "traefik" || cfg.group == "traefik")) {
+        ${cfg.routing.dir}.d = {
+          user = mkIf (cfg.user == "traefik") cfg.user;
+          group = mkIf (cfg.group == "traefik") cfg.group;
+          # Traefik doesn't need write perms on this, only read/execute. Global read isn't a security risk
+          # because the files that are linked within are already in /nix/store
+          mode = "0555";
+        };
+      })
+      (mkIf (cfg.routing.dir != null) (
+        {
+          # Remove previous declarative routing configuration files
+          "${cfg.routing.dir}/_nixos-*".r = { };
+        }
+        // (mapAttrs' (
+          name: value:
+          nameValuePair "${cfg.routing.dir}/_nixos-${name}.yml" {
+            "L+".argument = toString (json.generate name value.settings);
+          }
+        ) cfg.routing.extraFiles)
+      ))
+      # Symlink package directories (in the nix store) to the `plugins-local` folder
+      # This path is hard coded, and should be placed in the working directory of the process running the Traefik binary.
+      # TODO What happens to old symlinks? it appears they would just pile up indefinitely.
+      (mkIf (cfg.localPluginPackages != [ ]) {
+        "${cfg.dataDir}/plugins-local"."L+" = {
+          argument = toString (
+            pkgs.symlinkJoin {
+              name = "traefik-plugins";
+              paths = cfg.localPluginPackages;
+            }
+          );
+        };
+      })
+    ];
 
-    users.groups.traefik = { };
+    users = {
+      users = mkIf (cfg.user == "traefik") {
+        traefik = {
+          inherit (cfg) group;
+          isSystemUser = true;
+        };
+      };
+      groups = mkIf (cfg.group == "traefik") { traefik = { }; };
+    };
+  };
+
+  meta = {
+    maintainers = with lib.maintainers; [
+      jackr
+      therealgramdalf
+    ];
+    doc = ./traefik.md;
   };
 }
