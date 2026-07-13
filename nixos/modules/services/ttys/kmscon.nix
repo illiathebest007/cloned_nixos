@@ -16,6 +16,8 @@ let
 
   cfg = config.services.kmscon;
 
+  kmscon = cfg.package;
+
   gettyCfg = config.services.getty;
 
   configDir = pkgs.writeTextFile {
@@ -31,9 +33,37 @@ let
 
   baseLoginOptions = "-p";
 
-  loginCmd =
+  agettyCmd =
     enableAutologin:
-    "${gettyCfg.loginProgram} ${baseLoginOptions}${lib.optionalString enableAutologin " -f -- ${gettyCfg.autologinUser}"}";
+    "${lib.getExe' pkgs.util-linux "agetty"} ${
+      lib.escapeShellArgs (
+        [
+          "--login-program"
+          (toString gettyCfg.loginProgram)
+          "--login-options"
+          # these options are passed as a single parameter
+          "${lib.optionalString enableAutologin "-f "}${baseLoginOptions} -- \\u"
+        ]
+        ++ lib.optionals enableAutologin [
+          "--autologin"
+          gettyCfg.autologinUser
+        ]
+        ++ gettyCfg.extraArgs
+        ++ [
+          "--8bits"
+          "--noclear"
+          "--"
+          "-"
+        ]
+      )
+    } $TERM";
+
+  loginCmd =
+    if cfg.config.issue then
+      enableAutologin:
+      "${gettyCfg.loginProgram} ${baseLoginOptions}${lib.optionalString enableAutologin " -f -- ${gettyCfg.autologinUser}"}"
+    else
+      agettyCmd;
 
   loginScript = pkgs.writers.writeDash "kmscon-login" (
     lib.optionalString (gettyCfg.autologinUser != null && gettyCfg.autologinOnce) ''
@@ -112,11 +142,17 @@ in
             hwaccel = mkEnableOption "use hardware acceleration for rendering";
             libseat = mkOption {
               type = types.bool;
-              default = true;
+              default = false;
               description = ''
                 Whether to use libseat for session management.
-                This is the default for kmscon newer than 10.0.0 and prevents
-                launching another GUI from kmscon by `kmscon-launch-gui`.
+                libseat has still some issues, so libseat support is not enabled by default.
+              '';
+            };
+            issue = mkOption {
+              type = types.bool;
+              default = false;
+              description = ''
+                Whether to enable built-in issue support instead of using agetty.
               '';
             };
           };
@@ -159,8 +195,8 @@ in
       )
     );
 
-    environment.systemPackages = [ cfg.package ];
-    systemd.packages = [ cfg.package ];
+    environment.systemPackages = [ kmscon ];
+    systemd.packages = [ kmscon ];
 
     systemd.services."kmsconvt@" = {
       serviceConfig = {
@@ -171,7 +207,7 @@ in
           "" # override upstream default with an empty ExecStart
           (builtins.concatStringsSep " " (
             [
-              "${cfg.package}/bin/kmscon"
+              (lib.getExe kmscon)
               "--configdir"
               configDir
               "--vt=%I"
