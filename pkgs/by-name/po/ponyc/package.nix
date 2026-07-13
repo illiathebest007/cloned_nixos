@@ -8,13 +8,12 @@
   coreutils,
   libxml2,
   lto ? true,
-  makeWrapper,
   openssl,
   pcre2,
   pony-corral,
   python3,
   zlib,
-  # Not really used for anything real, just at build time.
+  ##  # Not really used for anything real, just at build time.
   git,
   replaceVars,
   which,
@@ -25,13 +24,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "ponyc";
-  version = "0.64.0";
+  version = "0.67.0";
 
   src = fetchFromGitHub {
     owner = "ponylang";
     repo = "ponyc";
     tag = finalAttrs.version;
-    hash = "sha256-CdsfJO+7y7nvlDdCXdWRB4vmP9pB1Jz5CVwJuha+yds=";
+    hash = "sha256-9X2xaQ5nCV/sTL3WjXNDswIfNhlwgfV4/X70p1zTd2U=";
     fetchSubmodules = true;
   };
 
@@ -53,7 +52,6 @@ stdenv.mkDerivation (finalAttrs: {
 
   nativeBuildInputs = [
     cmake
-    makeWrapper
     which
     python3
     git
@@ -69,17 +67,15 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   patches = [
+    ./cmake-presets.patch
+    ./genexe-pony-linker.patch
+    ./gencshim-pony-cc.patch
     # Sandbox disallows network access, so disabling problematic networking tests
     ./disable-networking-tests.patch
-    ./disable-process-tests.patch
-
-    # Take PONY_LINKER into account
-    ./genexe-pony-linker.patch
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isDarwin [
-    (replaceVars ./fix-darwin-build.patch {
-      inherit apple-sdk;
-    })
+    ##  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    ##    (replaceVars ./fix-darwin-build.patch {
+    ##      inherit apple-sdk;
+    ##    })
   ];
 
   postUnpack = ''
@@ -122,28 +118,25 @@ stdenv.mkDerivation (finalAttrs: {
     extraFlags=(build_flags=-j$NIX_BUILD_CORES)
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
-    export PONY_LINKER="$CC"
+    libcDir=$(dirname "$($CC -print-file-name=crt1.o)")
+    gccDir=$(dirname "$($CC -print-libgcc-file-name)")
+    gccSharedDir=$(dirname "$($CC -print-file-name=libgcc_s.so)")
+    dynamicLinker=$(cat "$NIX_CC/nix-support/dynamic-linker")
+    libcIncDir="$(cat "$NIX_CC/nix-support/orig-libc-dev")/include"
+    export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -DPONY_NIX_LINK_LIBDIRS=\"$libcDir:$gccDir:$gccSharedDir\" -DPONY_NIX_DYNAMIC_LINKER=\"$dynamicLinker\" -DPONY_NIX_INCLUDE_DIRS=\"$libcIncDir:$gccDir/include:$gccDir/include-fixed\""
   ''
-  + lib.optionalString stdenv.hostPlatform.isDarwin ''
-    export PONY_LINKER=ld
-  ''
-  + lib.optionalString stdenv.hostPlatform.isAarch64 ''
-    # See this relnote about building on Raspbian:
-    # https://github.com/ponylang/ponyc/blob/0.46.0/.release-notes/0.45.2.md
-    extraFlags+=(pic_flag=-fPIC)
-  ''
+  ##  + lib.optionalString stdenv.hostPlatform.isAarch64 ''
+  ##    # See this relnote about building on Raspbian:
+  ##    # https://github.com/ponylang/ponyc/blob/0.46.0/.release-notes/0.45.2.md	/* should be taken care of by cmake */
+  ##    extraFlags+=(pic_flag=-fPIC)
+  ##  ''
   + ''
-    make libs "''${extraFlags[@]}"
-    make configure "''${extraFlags[@]}"
+    cmake -DJOBS=$NIX_BUILD_CORES -P lib/build-libs.cmake
+    cmake --preset release
+    cmake --build --preset release
   '';
 
   enableParallelBuilding = true;
-
-  makeFlags = [
-    "PONYC_VERSION=${finalAttrs.version}"
-    "prefix=${placeholder "out"}"
-  ]
-  ++ lib.optionals stdenv.hostPlatform.isDarwin ([ "bits=64" ] ++ lib.optional (!lto) "lto=no");
 
   env.NIX_CFLAGS_COMPILE = toString [
     "-Wno-error=redundant-move"
@@ -152,35 +145,18 @@ stdenv.mkDerivation (finalAttrs: {
 
   doCheck = true;
 
-  enableParallelChecking = true;
+  ##  enableParallelChecking = true;
 
   nativeCheckInputs = [ procps ];
 
-  installPhase = ''
-    makeArgs=(config=release prefix=$out)
-  ''
-  + lib.optionalString stdenv.hostPlatform.isDarwin ''
-    makeArgs+=(bits=64)
-  ''
-  + lib.optionalString (stdenv.hostPlatform.isDarwin && !lto) ''
-    makeArgs+=(lto=no)
-  ''
-  + ''
-    make "''${makeArgs[@]}" install
-    wrapProgram $out/bin/ponyc \
-      --prefix PATH ":" "${stdenv.cc}/bin" \
-      --set-default CC "$CC" \
-      --set-default PONY_LINKER "$PONY_LINKER" \
-      --prefix PONYPATH : "${
-        lib.makeLibraryPath [
-          pcre2
-          openssl
-          (placeholder "out")
-        ]
-      }"
+  checkPhase = ''
+    ctest --preset release -L ci-core
   '';
 
-  # Stripping breaks linking for ponyc
+  installPhase = ''
+    cmake --install build/build_release --prefix=$out
+  '';
+
   dontStrip = true;
 
   passthru = {
