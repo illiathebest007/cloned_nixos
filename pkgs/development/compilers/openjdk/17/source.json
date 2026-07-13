@@ -1,6 +1,6 @@
 {
-  "hash": "sha256-Szed0lCe3parouN7VjBrKY7FcocyIuA4umuDqurbM4Y=",
+  "hash": "sha256-p2Xz8K+5JEkYffyt8I5SBMsFCpILXnaRtSeLBBWbNbM=",
   "owner": "openjdk",
   "repo": "jdk17u",
-  "rev": "refs/tags/jdk-17.0.20+2"
+  "rev": "refs/tags/jdk-17.0.19+10"
 }
