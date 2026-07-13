@@ -38,6 +38,7 @@ vscode-utils.buildVscodeExtension (finalAttrs: {
     downloadPage = "https://marketplace.visualstudio.com/items?itemName=Google.gemini-cli-vscode-ide-companion";
     license = lib.licenses.asl20;
     sourceProvenance = with lib.sourceTypes; [ fromSource ];
+    problems.removal.message = "The underlying gemini-cli package will be deprecated and removed in a future release.";
     maintainers = with lib.maintainers; [ xiaoxiangmoe ];
   };
 })
