@@ -37,6 +37,10 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-9Qe+lNBO24qQyKDXe7RMCqoDa61iha2QFhRpLJlCSMo=";
   };
 
+  patches = [
+    ./fix-i686-lens-rounding.patch
+  ];
+
   nativeBuildInputs = [
     cmake
     doxygen
