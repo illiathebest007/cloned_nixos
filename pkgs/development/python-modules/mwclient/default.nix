@@ -29,6 +29,12 @@ buildPythonPackage rec {
     six
   ];
 
+  postPatch = ''
+    substituteInPlace test/test_client.py \
+      --replace-fail "import pkg_resources  # part of setuptools" "from importlib.metadata import version as distribution_version" \
+      --replace-fail 'pkg_resources.require("mwclient")[0].version' 'distribution_version("mwclient")'
+  '';
+
   nativeCheckInputs = [
     mock
     pytest-cov-stub
